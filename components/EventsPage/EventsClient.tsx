@@ -3,27 +3,17 @@
 import { useState, useMemo } from "react";
 import { events, categories, categoryColors, type Category } from "@/lib/events";
 import { asset } from "@/lib/asset";
-import { MapPin, Calendar, Users } from "lucide-react";
+import { MapPin, Calendar } from "lucide-react";
+import EventsCalendar from "./EventsCalendar";
 
 export default function EventsClient() {
   const [activeCategory, setActiveCategory] = useState<Category>("Все");
-  const [sortBy, setSortBy] = useState<"date" | "price">("date");
 
   const filtered = useMemo(() => {
-    const list =
-      activeCategory === "Все"
-        ? events
-        : events.filter((e) => e.category === activeCategory);
-
-    return [...list].sort((a, b) => {
-      if (sortBy === "price") {
-        const pa = parseInt(a.price.replace(/\D/g, ""));
-        const pb = parseInt(b.price.replace(/\D/g, ""));
-        return pa - pb;
-      }
-      return a.id - b.id;
-    });
-  }, [activeCategory, sortBy]);
+    return activeCategory === "Все"
+      ? events
+      : events.filter((e) => e.category === activeCategory);
+  }, [activeCategory]);
 
   return (
     <>
@@ -79,11 +69,8 @@ export default function EventsClient() {
           >
             {[
               { value: events.length.toString(), label: "мероприятий" },
-              {
-                value: events.filter((e) => e.spotsLeft > 0).length.toString(),
-                label: "есть места",
-              },
-              { value: "5", label: "направлений" },
+              { value: "4", label: "направления" },
+              { value: "3", label: "страны" },
             ].map((s) => (
               <div key={s.label}>
                 <div
@@ -105,6 +92,9 @@ export default function EventsClient() {
           </div>
         </div>
       </section>
+
+      {/* ── Calendar ─────────────────────────────────── */}
+      <EventsCalendar />
 
       {/* ── Filters ──────────────────────────────────── */}
       <section
@@ -139,13 +129,6 @@ export default function EventsClient() {
                 onClick={() => setActiveCategory(cat)}
               />
             ))}
-          </div>
-
-          {/* Sort */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span className="label">Сортировка:</span>
-            <SortBtn label="По дате" active={sortBy === "date"} onClick={() => setSortBy("date")} />
-            <SortBtn label="По цене" active={sortBy === "price"} onClick={() => setSortBy("price")} />
           </div>
         </div>
       </section>
@@ -243,43 +226,7 @@ function CategoryTab({
   );
 }
 
-function SortBtn({
-  label,
-  active,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        fontFamily: "var(--font-main)",
-        fontSize: "12px",
-        fontWeight: 700,
-        textTransform: "uppercase",
-        letterSpacing: "0.1em",
-        padding: "6px 14px",
-        border: "none",
-        background: "none",
-        cursor: "pointer",
-        color: active ? "var(--c-navy)" : "var(--c-muted)",
-        borderBottom: active ? "2px solid var(--c-sky)" : "2px solid transparent",
-        transition: "color 0.2s ease, border-color 0.2s ease",
-        paddingBottom: "4px",
-      }}
-    >
-      {label}
-    </button>
-  );
-}
-
 function EventCard({ event }: { event: (typeof events)[0] }) {
-  const sold = event.spotsLeft === 0;
-  const almostSold = event.spotsLeft > 0 && event.spotsLeft <= 3;
-
   return (
     <div
       className="card-hover"
@@ -330,45 +277,6 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
           {event.category}
         </span>
 
-        {/* Spots badge */}
-        {sold && (
-          <span
-            style={{
-              position: "absolute",
-              top: "16px",
-              right: "16px",
-              backgroundColor: "#6b7280",
-              color: "#fff",
-              fontFamily: "var(--font-main)",
-              fontSize: "10px",
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              padding: "4px 10px",
-            }}
-          >
-            Мест нет
-          </span>
-        )}
-        {almostSold && (
-          <span
-            style={{
-              position: "absolute",
-              top: "16px",
-              right: "16px",
-              backgroundColor: "#c0392b",
-              color: "#fff",
-              fontFamily: "var(--font-main)",
-              fontSize: "10px",
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              padding: "4px 10px",
-            }}
-          >
-            Мест: {event.spotsLeft}
-          </span>
-        )}
       </div>
 
       {/* Body */}
@@ -380,15 +288,8 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
           flex: 1,
         }}
       >
-        {/* Date + price row */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: "12px",
-          }}
-        >
+        {/* Date row */}
+        <div style={{ marginBottom: "12px" }}>
           <span
             style={{
               fontFamily: "var(--font-main)",
@@ -398,17 +299,6 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
             }}
           >
             {event.dates}
-          </span>
-          <span
-            style={{
-              fontFamily: "var(--font-main)",
-              fontSize: "15px",
-              fontWeight: 800,
-              color: "var(--c-navy)",
-              letterSpacing: "-0.01em",
-            }}
-          >
-            {event.price}
           </span>
         </div>
 
@@ -466,14 +356,6 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
         >
           <MetaRow icon={<MapPin size={13} />} text={`${event.location}, ${event.country}`} />
           <MetaRow icon={<Calendar size={13} />} text={event.dates} />
-          <MetaRow
-            icon={<Users size={13} />}
-            text={
-              sold
-                ? "Мест нет"
-                : `Свободно ${event.spotsLeft} из ${event.spotsTotal} мест`
-            }
-          />
         </div>
 
         {/* Tags */}
@@ -511,17 +393,15 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
 
         {/* CTA */}
         <a
-          href={sold ? undefined : `/events/${event.id}`}
+          href={`/events/${event.id}`}
           className="btn-outline"
           style={{
             width: "100%",
-            opacity: sold ? 0.4 : 1,
-            pointerEvents: sold ? "none" : "auto",
             textDecoration: "none",
             textAlign: "center",
           }}
         >
-          {sold ? "Набор закрыт" : "Подробнее"}
+          Подробнее
         </a>
       </div>
     </div>

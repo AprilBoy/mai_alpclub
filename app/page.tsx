@@ -1,6 +1,8 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Events from "@/components/Events";
+import EventsCalendar from "@/components/EventsPage/EventsCalendar";
+import News from "@/components/News";
 import About from "@/components/About";
 import Team from "@/components/Team";
 import Training from "@/components/Training";
@@ -15,6 +17,8 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <News />
+        <EventsCalendar />
         <Events />
         <About />
         <Team />

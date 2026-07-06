@@ -11,9 +11,7 @@ const events = [
     dates: "15 июл — 28 июл",
     difficulty: "3Б",
     category: "Альпинизм",
-    spotsLeft: 3,
     image: "/images/event-elbrus.jpg",
-    price: "от 45 000 ₽",
   },
   {
     id: 2,
@@ -22,9 +20,7 @@ const events = [
     dates: "5 авг — 18 авг",
     difficulty: "5b",
     category: "Скалолазание",
-    spotsLeft: 7,
     image: "/images/event-crimea.jpg",
-    price: "от 22 000 ₽",
   },
   {
     id: 3,
@@ -33,9 +29,7 @@ const events = [
     dates: "10 авг — 25 авг",
     difficulty: "4А",
     category: "Альпинизм",
-    spotsLeft: 2,
     image: "/images/event-fan.jpg",
-    price: "от 65 000 ₽",
   },
   {
     id: 4,
@@ -44,9 +38,7 @@ const events = [
     dates: "20 янв — 28 янв",
     difficulty: "WI4",
     category: "Ледолазание",
-    spotsLeft: 6,
     image: "/images/event-ice.jpg",
-    price: "от 18 000 ₽",
   },
 ];
 
@@ -147,30 +139,11 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
           onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.transform = "scale(1.04)")}
           onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.transform = "scale(1)")}
         />
-        {event.spotsLeft <= 3 && (
-          <span
-            style={{
-              position: "absolute",
-              top: "16px",
-              right: "16px",
-              background: "#c0392b",
-              color: "#fff",
-              fontFamily: "var(--font-main)",
-              fontSize: "11px",
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              padding: "4px 12px",
-            }}
-          >
-            Мест: {event.spotsLeft}
-          </span>
-        )}
       </div>
 
       {/* Body */}
       <div style={{ backgroundColor: "#fff", padding: "28px 28px 32px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
+        <div style={{ display: "flex", alignItems: "center", marginBottom: "14px" }}>
           <span
             style={{
               backgroundColor: categoryColors[event.category] ?? "var(--c-navy)",
@@ -185,9 +158,6 @@ function EventCard({ event }: { event: (typeof events)[0] }) {
             }}
           >
             {event.category} · {event.difficulty}
-          </span>
-          <span style={{ fontFamily: "var(--font-main)", fontSize: "14px", fontWeight: 700, color: "var(--c-navy)" }}>
-            {event.price}
           </span>
         </div>
 

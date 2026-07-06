@@ -11,7 +11,7 @@ const formats = trainings.map((t) => ({
 
 export default function Training() {
   return (
-    <section id="archive" className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
+    <section id="training" className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
       <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
         <p className="label" style={{ marginBottom: "12px" }}>Клуб</p>
         <h2 className="display" style={{ fontSize: "clamp(40px, 7vw, 88px)", color: "var(--c-navy)", marginBottom: "56px" }}>

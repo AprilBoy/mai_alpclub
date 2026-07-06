@@ -2,12 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Accordion from "./Accordion";
 import type { Event } from "@/lib/events";
 import { asset } from "@/lib/asset";
 import { categoryColors } from "@/lib/events";
 import type { EventDetail } from "@/lib/eventDetails";
-import { MapPin, Calendar, Users, Mountain, Clock, ArrowLeft, Check, X } from "lucide-react";
+import { MapPin, Calendar, Mountain, Clock, ArrowLeft, Check } from "lucide-react";
 
 interface Props {
   event: Event;
@@ -146,13 +145,6 @@ export default function EventDetailClient({ event, detail }: Props) {
                     { icon: <Mountain size={14} />, text: `до ${detail.maxAlt}` },
                   ]
                 : []),
-              {
-                icon: <Users size={14} />,
-                text:
-                  event.spotsLeft === 0
-                    ? "Мест нет"
-                    : `${event.spotsLeft} из ${event.spotsTotal} мест`,
-              },
             ].map(({ icon, text }) => (
               <div
                 key={text}
@@ -210,45 +202,6 @@ export default function EventDetailClient({ event, detail }: Props) {
           Хочу на восхождение
         </a>
       </section>
-
-      {/* ── PRICE RIBBON ─────────────────────────────── */}
-      <div
-        style={{
-          backgroundColor: accentColor,
-          padding: "20px 40px",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1320px",
-            margin: "0 auto",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "12px",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "var(--font-main)",
-              fontSize: "clamp(28px, 4vw, 48px)",
-              fontWeight: 900,
-              color: "#fff",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            {event.price}
-          </div>
-          <a
-            href="#booking"
-            className="btn-solid-white"
-            style={{ textDecoration: "none" }}
-          >
-            Записаться
-          </a>
-        </div>
-      </div>
 
       {/* ── DESCRIPTION ──────────────────────────────── */}
       <section className="section-pad" style={{ backgroundColor: "#fff" }}>
@@ -311,17 +264,11 @@ export default function EventDetailClient({ event, detail }: Props) {
           >
             {[
               { label: "Сложность", value: event.difficulty },
-              { label: "Цена", value: event.price },
               { label: "Даты", value: event.dates },
+              { label: "Район", value: event.location },
               { label: "Длительность", value: detail?.duration ?? "—" },
               { label: "Расстояние", value: detail?.distance ?? "—" },
               { label: "Макс. высота", value: detail?.maxAlt ?? "—" },
-              { label: "Мест всего", value: String(event.spotsTotal) },
-              {
-                label: "Свободно",
-                value:
-                  event.spotsLeft === 0 ? "Нет мест" : String(event.spotsLeft),
-              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -347,11 +294,11 @@ export default function EventDetailClient({ event, detail }: Props) {
         </div>
       </section>
 
-      {/* ── ITINERARY ────────────────────────────────── */}
-      {detail?.itinerary && (
+      {/* ── PLANS ────────────────────────────────────── */}
+      {detail?.plans && (
         <section className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
           <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
-            <p className="label" style={{ marginBottom: "12px" }}>Программа</p>
+            <p className="label" style={{ marginBottom: "12px" }}>На сборах</p>
             <h2
               className="display"
               style={{
@@ -360,123 +307,60 @@ export default function EventDetailClient({ event, detail }: Props) {
                 marginBottom: "48px",
               }}
             >
-              По дням
+              В планах
             </h2>
-            <Accordion items={detail.itinerary} />
-          </div>
-        </section>
-      )}
-
-      {/* ── INCLUDES / EXCLUDES ──────────────────────── */}
-      {detail && (
-        <section className="section-pad" style={{ backgroundColor: "#fff" }}>
-          <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
-            <p className="label" style={{ marginBottom: "12px" }}>Стоимость</p>
-            <h2
-              className="display"
+            <ul
               style={{
-                fontSize: "clamp(36px, 5vw, 72px)",
-                color: "var(--c-navy)",
-                marginBottom: "56px",
+                listStyle: "none",
+                display: "flex",
+                flexDirection: "column",
+                gap: "1px",
+                backgroundColor: "var(--c-surface-2)",
+                maxWidth: "880px",
               }}
             >
-              Что входит
-            </h2>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 400px), 1fr))",
-                gap: "48px",
-              }}
-            >
-              {/* Includes */}
-              <div>
-                <p
+              {detail.plans.map((item) => (
+                <li
+                  key={item}
                   style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "16px",
+                    backgroundColor: "#fff",
+                    padding: "22px 28px",
                     fontFamily: "var(--font-main)",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.14em",
+                    fontSize: "16px",
                     color: "var(--c-navy)",
-                    marginBottom: "20px",
-                    paddingBottom: "12px",
-                    borderBottom: `2px solid ${accentColor}`,
+                    lineHeight: 1.55,
                   }}
                 >
-                  Включено
-                </p>
-                <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {detail.includes.map((item) => (
-                    <li
-                      key={item}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: "12px",
-                        fontFamily: "var(--font-main)",
-                        fontSize: "15px",
-                        color: "#444",
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      <span style={{ flexShrink: 0, color: accentColor, marginTop: "2px" }}>
-                        <Check size={15} />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Excludes */}
-              <div>
-                <p
-                  style={{
-                    fontFamily: "var(--font-main)",
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.14em",
-                    color: "var(--c-muted)",
-                    marginBottom: "20px",
-                    paddingBottom: "12px",
-                    borderBottom: "2px solid var(--c-surface-2)",
-                  }}
-                >
-                  Не включено
-                </p>
-                <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {detail.excludes.map((item) => (
-                    <li
-                      key={item}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: "12px",
-                        fontFamily: "var(--font-main)",
-                        fontSize: "15px",
-                        color: "#888",
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      <span style={{ flexShrink: 0, color: "var(--c-muted)", marginTop: "2px" }}>
-                        <X size={15} />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                  <span style={{ flexShrink: 0, color: accentColor, marginTop: "3px" }}>
+                    <Mountain size={16} />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p
+              style={{
+                marginTop: "24px",
+                fontFamily: "var(--font-main)",
+                fontSize: "14px",
+                color: "var(--c-muted)",
+                maxWidth: "880px",
+                lineHeight: 1.6,
+              }}
+            >
+              Точный план зависит от погоды, состояния маршрутов и состава группы —
+              решения принимает инструктор на месте.
+            </p>
           </div>
         </section>
       )}
 
       {/* ── GEAR ─────────────────────────────────────── */}
       {detail?.gear && (
-        <section className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
+        <section className="section-pad" style={{ backgroundColor: "#fff" }}>
           <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
             <p className="label" style={{ marginBottom: "12px" }}>Подготовка</p>
             <h2
@@ -531,7 +415,7 @@ export default function EventDetailClient({ event, detail }: Props) {
                 style={{
                   marginTop: "40px",
                   padding: "28px 32px",
-                  backgroundColor: "#fff",
+                  backgroundColor: "var(--c-surface-1)",
                   borderLeft: `4px solid ${accentColor}`,
                 }}
               >
@@ -554,7 +438,7 @@ export default function EventDetailClient({ event, detail }: Props) {
 
       {/* ── LOGISTICS ────────────────────────────────── */}
       {detail && (detail.transport || detail.accommodation) && (
-        <section className="section-pad" style={{ backgroundColor: "#fff" }}>
+        <section className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
           <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
             <p className="label" style={{ marginBottom: "12px" }}>Организационные моменты</p>
             <h2
@@ -651,8 +535,8 @@ export default function EventDetailClient({ event, detail }: Props) {
               marginBottom: "48px",
             }}
           >
-            Оставьте заявку — мы свяжемся в течение дня, ответим на вопросы
-            и забронируем за вами место.
+            Напишите нам и расскажите о своём опыте — ответим на вопросы
+            и подскажем, как подготовиться и присоединиться.
           </p>
 
           {formSent ? (
@@ -672,10 +556,10 @@ export default function EventDetailClient({ event, detail }: Props) {
                   marginBottom: "8px",
                 }}
               >
-                Заявка отправлена!
+                Сообщение отправлено!
               </p>
               <p style={{ fontFamily: "var(--font-main)", fontSize: "15px", color: "rgba(255,255,255,0.6)" }}>
-                Ждите звонка или письма в течение рабочего дня.
+                Ответим в ближайшие пару дней.
               </p>
             </div>
           ) : (
@@ -732,7 +616,7 @@ export default function EventDetailClient({ event, detail }: Props) {
                 onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "0.85")}
                 onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "1")}
               >
-                Отправить заявку
+                Отправить
               </button>
             </form>
           )}

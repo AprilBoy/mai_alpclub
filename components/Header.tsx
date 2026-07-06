@@ -7,6 +7,7 @@ import { asset } from "@/lib/asset";
 
 const navLinks = [
   { label: "Мероприятия", href: "#events" },
+  { label: "Новости", href: "#news" },
   { label: "Команда", href: "#team" },
   { label: "О клубе", href: "#about" },
   { label: "Тренировки", href: "#training" },

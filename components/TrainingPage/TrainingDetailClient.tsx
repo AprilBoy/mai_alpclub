@@ -328,7 +328,7 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
               ))}
             </div>
 
-            {/* Includes */}
+            {/* Club provides */}
             <div
               style={{
                 backgroundColor: "var(--c-navy)",
@@ -337,10 +337,10 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
               }}
             >
               <p className="label" style={{ color: "rgba(117,181,208,0.6)", marginBottom: "20px" }}>
-                Включено
+                От клуба
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                {training.includes.map((item) => (
+                {training.clubProvides.map((item) => (
                   <div
                     key={item}
                     style={{
@@ -371,21 +371,19 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
               className="btn-solid"
               style={{ display: "block", textAlign: "center", textDecoration: "none" }}
             >
-              {training.freeFirst ? "Прийти бесплатно" : "Записаться"}
+              Прийти на тренировку
             </a>
-            {training.freeFirst && (
-              <p
-                style={{
-                  fontFamily: "var(--font-main)",
-                  fontSize: "12px",
-                  color: "var(--c-muted)",
-                  textAlign: "center",
-                  marginTop: "10px",
-                }}
-              >
-                Первое занятие — бесплатно
-              </p>
-            )}
+            <p
+              style={{
+                fontFamily: "var(--font-main)",
+                fontSize: "12px",
+                color: "var(--c-muted)",
+                textAlign: "center",
+                marginTop: "10px",
+              }}
+            >
+              Напишите нам — подскажем, с чего начать
+            </p>
           </div>
         </div>
       </section>

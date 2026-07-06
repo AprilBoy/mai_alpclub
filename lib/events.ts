@@ -10,9 +10,6 @@ export interface Event {
   month: string;
   difficulty: string;
   category: Exclude<Category, "Все">;
-  spotsTotal: number;
-  spotsLeft: number;
-  price: string;
   image: string;
   description: string;
   tags: string[];
@@ -29,13 +26,10 @@ export const events: Event[] = [
     month: "Июль",
     difficulty: "3Б",
     category: "Альпинизм",
-    spotsTotal: 8,
-    spotsLeft: 3,
-    price: "от 45 000 ₽",
     image: "/images/event-elbrus.jpg",
     description:
       "Классическое восхождение на высшую точку Европы и России. Маршрут с юга через приют «Бочки» и «Приют 11». Подходит для подготовленных участников с опытом походов.",
-    tags: ["высота 5642 м", "акклиматизация 7 дней", "снаряжение включено"],
+    tags: ["высота 5642 м", "акклиматизация 7 дней", "клубное снаряжение"],
   },
   {
     id: 2,
@@ -47,9 +41,6 @@ export const events: Event[] = [
     month: "Август",
     difficulty: "5b–6b",
     category: "Скалолазание",
-    spotsTotal: 12,
-    spotsLeft: 7,
-    price: "от 22 000 ₽",
     image: "/images/event-crimea.jpg",
     description:
       "Две недели на лучших крымских маршрутах. Утренние занятия по технике, дневные мультипитчи, разборы вечером. Подходит от 4 категории трудности.",
@@ -65,9 +56,6 @@ export const events: Event[] = [
     month: "Август",
     difficulty: "4А–5А",
     category: "Альпинизм",
-    spotsTotal: 6,
-    spotsLeft: 2,
-    price: "от 65 000 ₽",
     image: "/images/event-fan.jpg",
     description:
       "Один из самых живописных горных районов Средней Азии. Бирюзовые озёра, острые гребни, сложные ледовые маршруты. Для разрядников и выше.",
@@ -83,13 +71,10 @@ export const events: Event[] = [
     month: "Январь",
     difficulty: "WI3–WI5",
     category: "Ледолазание",
-    spotsTotal: 10,
-    spotsLeft: 6,
-    price: "от 18 000 ₽",
     image: "/images/event-ice.jpg",
     description:
-      "Скальные кулуары, замёрзшие водопады и ледовые стенки Адыл-Су. Базовый и продвинутый курсы параллельно. Прокат кошек и ледорубов включён.",
-    tags: ["прокат снаряжения", "от новичка", "зимний лагерь"],
+      "Скальные кулуары, замёрзшие водопады и ледовые стенки Адыл-Су. Базовый и продвинутый курсы параллельно. Клубные кошки и ледорубы — для тех, у кого нет своих.",
+    tags: ["клубное снаряжение", "от новичка", "зимний лагерь"],
   },
   {
     id: 5,
@@ -101,9 +86,6 @@ export const events: Event[] = [
     month: "Июль",
     difficulty: "2А–4А",
     category: "Альпинизм",
-    spotsTotal: 16,
-    spotsLeft: 9,
-    price: "от 38 000 ₽",
     image: "/images/arch-2.jpg",
     description:
       "Легендарный Безенгийский лагерь у стены высотой почти 5000 м. Программа от новичка до разрядника. Ледник, скалы, первые восхождения.",
@@ -119,9 +101,6 @@ export const events: Event[] = [
     month: "Сентябрь",
     difficulty: "4b–6a",
     category: "Скалолазание",
-    spotsTotal: 10,
-    spotsLeft: 5,
-    price: "от 28 000 ₽",
     image: "/images/arch-3.jpg",
     description:
       "Гранитные стены Домбая осенью — лучший сезон. Мультипитч до 600 м, однодневные маршруты, скалолазные тренировки в живописных ущельях.",
@@ -137,13 +116,10 @@ export const events: Event[] = [
     month: "Октябрь",
     difficulty: "Треккинг",
     category: "Поход",
-    spotsTotal: 12,
-    spotsLeft: 4,
-    price: "от 120 000 ₽",
     image: "/images/arch-1.jpg",
     description:
       "Культовый трекинг через долину Кхумбу к базовому лагерю Эвереста на высоте 5364 м. Монастыри, шерпы, яки и панорамы, которые не забыть.",
-    tags: ["5364 м над уровнем моря", "перелёт включён", "17 дней"],
+    tags: ["5364 м над уровнем моря", "долина Кхумбу", "17 дней"],
   },
   {
     id: 8,
@@ -155,13 +131,10 @@ export const events: Event[] = [
     month: "Февраль",
     difficulty: "1Б–2А",
     category: "Поход",
-    spotsTotal: 8,
-    spotsLeft: 8,
-    price: "от 16 000 ₽",
     image: "/images/arch-6.jpg",
     description:
       "Зимний поход по Чегемскому ущелью с обучением лавинной безопасности. Снегоступы, бивуак в снегу, навигация по зимнему рельефу.",
-    tags: ["лавинная безопасность", "аренда снегоступов", "малая группа"],
+    tags: ["лавинная безопасность", "снегоступы", "малая группа"],
   },
 ];
 
