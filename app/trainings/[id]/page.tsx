@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import TrainingDetailClient from "@/components/TrainingPage/TrainingDetailClient";
-import { trainings, getTraining } from "@/lib/trainings";
+import Header from "@/components/widgets/Header";
+import Footer from "@/components/widgets/Footer";
+import TrainingDetailClient from "@/components/pages/TrainingDetailClient";
+import { trainings, getTraining } from "@/lib/entities/trainings";
 
 export function generateStaticParams() {
   return trainings.map((t) => ({ id: String(t.id) }));

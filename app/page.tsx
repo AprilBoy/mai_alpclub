@@ -1,15 +1,15 @@
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import Events from "@/components/Events";
-import EventsCalendar from "@/components/EventsPage/EventsCalendar";
-import News from "@/components/News";
-import About from "@/components/About";
-import Team from "@/components/Team";
-import Training from "@/components/Training";
-import Stories from "@/components/Stories";
-import JoinBanner from "@/components/JoinBanner";
-import Contacts from "@/components/Contacts";
-import Footer from "@/components/Footer";
+import Header from "@/components/widgets/Header";
+import Hero from "@/components/widgets/Hero";
+import Events from "@/components/widgets/Events";
+import EventsCalendar from "@/components/widgets/EventsCalendar";
+import News from "@/components/widgets/News";
+import About from "@/components/widgets/About";
+import Team from "@/components/widgets/Team";
+import Training from "@/components/widgets/Training";
+import Stories from "@/components/widgets/Stories";
+import JoinBanner from "@/components/widgets/JoinBanner";
+import Contacts from "@/components/widgets/Contacts";
+import Footer from "@/components/widgets/Footer";
 
 export default function Home() {
   return (

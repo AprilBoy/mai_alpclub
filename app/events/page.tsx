@@ -1,6 +1,6 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import EventsClient from "@/components/EventsPage/EventsClient";
+import Header from "@/components/widgets/Header";
+import Footer from "@/components/widgets/Footer";
+import EventsClient from "@/components/pages/EventsClient";
 
 export const metadata = {
   title: "Все мероприятия — Альпклуб МАИ",

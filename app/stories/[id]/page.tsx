@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import StoryDetailClient from "@/components/StoryPage/StoryDetailClient";
-import { stories, getStory } from "@/lib/stories";
+import Header from "@/components/widgets/Header";
+import Footer from "@/components/widgets/Footer";
+import StoryDetailClient from "@/components/pages/StoryDetailClient";
+import { stories, getStory } from "@/lib/entities/stories";
 
 export function generateStaticParams() {
   return stories.map((s) => ({ id: String(s.id) }));

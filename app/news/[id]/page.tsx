@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import NewsDetailClient from "@/components/NewsPage/NewsDetailClient";
-import { news, getNews } from "@/lib/news";
+import Header from "@/components/widgets/Header";
+import Footer from "@/components/widgets/Footer";
+import NewsDetailClient from "@/components/pages/NewsDetailClient";
+import { news, getNews } from "@/lib/entities/news";
 
 export function generateStaticParams() {
   return news.map((n) => ({ id: String(n.id) }));

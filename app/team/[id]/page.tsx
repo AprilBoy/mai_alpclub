@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import TeamDetailClient from "@/components/TeamPage/TeamDetailClient";
-import { team, getMember } from "@/lib/team";
+import Header from "@/components/widgets/Header";
+import Footer from "@/components/widgets/Footer";
+import TeamDetailClient from "@/components/pages/TeamDetailClient";
+import { team, getMember } from "@/lib/entities/team";
 
 export function generateStaticParams() {
   return team.map((m) => ({ id: String(m.id) }));

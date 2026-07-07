@@ -1,0 +1,30 @@
+{
+  "extends": "stylelint-config-standard",
+  "ignoreFiles": [".next/**", "out/**", "node_modules/**"],
+  "rules": {
+    "import-notation": "string",
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "tailwind",
+          "theme",
+          "apply",
+          "custom-variant",
+          "utility",
+          "variant",
+          "source",
+          "plugin",
+          "config",
+          "reference"
+        ]
+      }
+    ],
+    "declaration-block-single-line-max-declarations": null,
+    "color-hex-length": null,
+    "custom-property-empty-line-before": null,
+    "comment-empty-line-before": null,
+    "rule-empty-line-before": null,
+    "declaration-empty-line-before": null
+  }
+}

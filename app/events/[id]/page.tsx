@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import EventDetailClient from "@/components/EventPage/EventDetailClient";
-import { events } from "@/lib/events";
-import { getEventDetail } from "@/lib/eventDetails";
+import Header from "@/components/widgets/Header";
+import Footer from "@/components/widgets/Footer";
+import EventDetailClient from "@/components/pages/EventDetailClient";
+import { events } from "@/lib/entities/events";
+import { getEventDetail } from "@/lib/entities/eventDetails";
 
 export function generateStaticParams() {
   return events.map((e) => ({ id: String(e.id) }));
