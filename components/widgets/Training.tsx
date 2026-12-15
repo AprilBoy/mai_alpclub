@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { trainings } from "@/lib/entities/trainings";
+import type { TrainingDetail } from "@/lib/entities/trainings";
 
-const formats = trainings.map((t) => ({
-  id: t.id,
-  title: t.title,
-  description: t.description,
-}));
+export default function Training({ trainings }: { trainings: TrainingDetail[] }) {
+  const formats = trainings.map((t) => ({
+    id: t.id,
+    title: t.title,
+    description: t.description,
+  }));
 
-export default function Training() {
   return (
     <section
       id="training"
@@ -111,18 +111,16 @@ export default function Training() {
   );
 }
 
-function ScheduleRow({ item }: { item: (typeof trainings)[0] }) {
+function ScheduleRow({ item }: { item: TrainingDetail }) {
   return (
     <Link href={`/trainings/${item.id}`} style={{ textDecoration: "none" }}>
       <div
+        className="schedule-row"
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "20px",
-          padding: "20px 12px",
+          padding: "20px var(--row-inset, 12px)",
           borderBottom: "1px solid var(--c-surface-2)",
           transition: "background 0.2s ease",
-          margin: "0 -12px",
+          margin: "0 calc(-1 * var(--row-inset, 12px))",
           cursor: "pointer",
         }}
         onMouseEnter={(e) =>
@@ -132,7 +130,7 @@ function ScheduleRow({ item }: { item: (typeof trainings)[0] }) {
           ((e.currentTarget as HTMLDivElement).style.backgroundColor = "transparent")
         }
       >
-        <div style={{ flexShrink: 0, width: "120px" }}>
+        <div>
           <p
             style={{
               fontFamily: "var(--font-main)",

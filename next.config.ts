@@ -1,18 +1,12 @@
 import type { NextConfig } from "next";
 
-const repo = process.env.GITHUB_REPOSITORY?.split("/")[1];
-const basePath = repo ? `/${repo}` : "";
-
+// Static export (output: "export") + basePath were needed for GitHub Pages,
+// which can only serve static files. On the VPS the site runs as a normal
+// Node.js process (`next start`) served from the domain root — see
+// ADMIN-ARCHITECTURE.html — so neither is needed anymore.
 const nextConfig: NextConfig = {
-  output: "export",
-  trailingSlash: true,
-  basePath,
-  assetPrefix: basePath,
-  images: {
-    unoptimized: true,
-  },
-  env: {
-    NEXT_PUBLIC_BASE_PATH: basePath,
+  async rewrites() {
+    return { beforeFiles: [{ source: "/images/:filename", destination: "/api/media/:filename" }] };
   },
 };
 

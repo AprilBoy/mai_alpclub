@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { news, formatNewsDate, type NewsItem } from "@/lib/entities/news";
+import { formatNewsDate, type NewsItem } from "@/lib/entities/news";
 
 const tagColors: Record<string, string> = {
   Сборы: "#75b5d0",
@@ -11,7 +11,7 @@ const tagColors: Record<string, string> = {
   Клуб: "rgba(255,255,255,0.55)",
 };
 
-export default function News() {
+export default function News({ news }: { news: NewsItem[] }) {
   return (
     <section
       id="news"
@@ -46,13 +46,11 @@ export default function News() {
 function NewsRow({ item }: { item: NewsItem }) {
   const inner = (
     <div
+      className="news-row"
       style={{
-        display: "grid",
-        gridTemplateColumns: "clamp(110px, 14vw, 170px) 1fr",
-        gap: "24px",
-        padding: "28px 12px",
+        padding: "28px var(--row-inset, 12px)",
         borderBottom: "1px solid rgba(117,181,208,0.18)",
-        margin: "0 -12px",
+        margin: "0 calc(-1 * var(--row-inset, 12px))",
         transition: "background 0.2s ease",
         alignItems: "start",
       }}

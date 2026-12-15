@@ -1,47 +1,44 @@
-name: Deploy to GitHub Pages
+name: Deploy to VPS
 
 on:
   push:
     branches:
       - main
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      # Requires repo secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_PATH
+      # (absolute path to the app on the server, e.g. /home/deploy/alpclub-mai).
+      # better-sqlite3 is a native module, so npm ci/build runs ON the VPS —
+      # not on the runner — to build against the VPS's own Node/OS/arch.
+      - uses: webfactory/ssh-agent@v0.9.0
         with:
-          node-version: 20
-          cache: npm
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
 
-      - run: npm ci
+      - name: Sync source to VPS
+        run: |
+          rsync -az --delete \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude 'data' \
+            -e "ssh -o StrictHostKeyChecking=no" \
+            ./ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:${{ secrets.VPS_PATH }}"
 
-      - name: Build
-        run: npm run build
-        env:
-          GITHUB_REPOSITORY: ${{ github.repository }}
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: out
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
+      - name: Install, build, restart
+        run: |
+          ssh -o StrictHostKeyChecking=no "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" '
+            set -e
+            cd "${{ secrets.VPS_PATH }}"
+            npm ci
+            npm run build
+            pm2 reload alpclub-mai || pm2 start npm --name alpclub-mai -- start
+          '

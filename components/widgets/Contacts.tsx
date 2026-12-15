@@ -1,5 +1,7 @@
 "use client";
 
+import InquiryForm from "./InquiryForm";
+import ClubVkLink from "./ClubVkLink";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 
 const contactItems = [
@@ -9,21 +11,7 @@ const contactItems = [
   { icon: Clock, label: "Тренировки", value: "Вт, Чт — 19:00–21:00 / Сб — 11:00–14:00" },
 ];
 
-const socials = ["VK", "Telegram", "Instagram", "YouTube"];
-
-const inputStyle: React.CSSProperties = {
-  background: "transparent",
-  border: "1px solid rgba(117,181,208,0.2)",
-  color: "#fff",
-  fontFamily: "var(--font-main)",
-  fontSize: "14px",
-  padding: "14px 16px",
-  outline: "none",
-  width: "100%",
-  transition: "border-color 0.2s ease",
-};
-
-export default function Contacts() {
+export default function Contacts({ showForm }: { showForm: boolean }) {
   return (
     <section
       id="contacts"
@@ -49,7 +37,16 @@ export default function Contacts() {
           }}
         >
           {/* Contact info */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: showForm
+                ? "1fr"
+                : "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+              gap: "32px",
+              alignContent: "start",
+            }}
+          >
             {contactItems.map((item) => (
               <div
                 key={item.label}
@@ -93,83 +90,11 @@ export default function Contacts() {
               <p className="label" style={{ color: "rgba(117,181,208,0.5)", marginBottom: "16px" }}>
                 Социальные сети
               </p>
-              <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-                {socials.map((s) => (
-                  <a
-                    key={s}
-                    href="#"
-                    style={{
-                      fontFamily: "var(--font-main)",
-                      fontSize: "12px",
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em",
-                      color: "var(--c-sky)",
-                      opacity: 0.45,
-                      textDecoration: "none",
-                      transition: "opacity 0.2s ease",
-                      borderBottom: "1px solid rgba(117,181,208,0.3)",
-                      paddingBottom: "1px",
-                    }}
-                    onMouseEnter={(e) =>
-                      ((e.currentTarget as HTMLAnchorElement).style.opacity = "1")
-                    }
-                    onMouseLeave={(e) =>
-                      ((e.currentTarget as HTMLAnchorElement).style.opacity = "0.45")
-                    }
-                  >
-                    {s}
-                  </a>
-                ))}
-              </div>
+              <ClubVkLink />
             </div>
           </div>
 
-          {/* Form */}
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-          >
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-              <input type="text" placeholder="Ваше имя" style={inputStyle} />
-              <input type="email" placeholder="Email" style={inputStyle} />
-            </div>
-            <input type="text" placeholder="Тема" style={inputStyle} />
-            <textarea
-              rows={5}
-              placeholder="Ваше сообщение..."
-              style={{ ...inputStyle, resize: "none" }}
-            />
-            <button
-              type="submit"
-              style={{
-                fontFamily: "var(--font-main)",
-                fontSize: "13px",
-                fontWeight: 700,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                border: "1px solid rgba(117,181,208,0.3)",
-                padding: "16px",
-                color: "#fff",
-                backgroundColor: "rgba(117,181,208,0.08)",
-                cursor: "pointer",
-                transition: "background 0.2s ease, border-color 0.2s ease",
-                marginTop: "4px",
-              }}
-              onMouseEnter={(e) => {
-                const el = e.currentTarget as HTMLButtonElement;
-                el.style.backgroundColor = "rgba(117,181,208,0.18)";
-                el.style.borderColor = "rgba(117,181,208,0.6)";
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget as HTMLButtonElement;
-                el.style.backgroundColor = "rgba(117,181,208,0.08)";
-                el.style.borderColor = "rgba(117,181,208,0.3)";
-              }}
-            >
-              Отправить
-            </button>
-          </form>
+          {showForm && <InquiryForm />}
         </div>
       </div>
     </section>

@@ -23,8 +23,8 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
       <section
         style={{
           position: "relative",
-          height: "70svh",
-          minHeight: "480px",
+          minHeight: "max(70svh, 480px)",
+          paddingTop: "calc(var(--header-height) + 72px)",
           overflow: "hidden",
           display: "flex",
           alignItems: "flex-end",
@@ -55,11 +55,11 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
 
         {/* Back link */}
         <Link
-          href="/#archive"
+          href="/#training"
           style={{
             position: "absolute",
-            top: "96px",
-            left: "40px",
+            top: "calc(var(--header-height) + 24px)",
+            left: "var(--gutter)",
             display: "flex",
             alignItems: "center",
             gap: "6px",
@@ -90,7 +90,7 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
             width: "100%",
             maxWidth: "1320px",
             margin: "0 auto",
-            padding: "0 40px 56px",
+            padding: "0 var(--gutter) 56px",
           }}
         >
           <span
@@ -110,7 +110,7 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
           <h1
             className="display"
             style={{
-              fontSize: "clamp(40px, 8vw, 96px)",
+              fontSize: "clamp(30px, 8vw, 96px)",
               color: "#fff",
               marginBottom: "20px",
             }}
@@ -119,7 +119,7 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
           </h1>
 
           {/* Stats strip */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "32px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 32px" }}>
             {[
               { Icon: Calendar, text: training.day },
               { Icon: Clock, text: training.time },
@@ -143,14 +143,16 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
       </section>
 
       {/* ── Body ── */}
-      <section style={{ backgroundColor: "var(--c-surface-1)", padding: "80px 40px 120px" }}>
+      <section
+        style={{ backgroundColor: "var(--c-surface-1)", padding: "80px var(--gutter) 120px" }}
+      >
         <div
           style={{
             maxWidth: "1320px",
             margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "minmax(0,1fr) 340px",
-            gap: "80px",
+            gridTemplateColumns: "var(--detail-columns, minmax(0,1fr) 340px)",
+            gap: "var(--detail-gap, 80px)",
             alignItems: "start",
           }}
         >
@@ -287,7 +289,7 @@ export default function TrainingDetailClient({ training }: { training: TrainingD
           </div>
 
           {/* Sidebar */}
-          <div style={{ position: "sticky", top: "100px" }}>
+          <div className="lg:sticky lg:top-[100px]">
             {/* Info card */}
             <div
               style={{

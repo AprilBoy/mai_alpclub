@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import InquiryForm from "@/components/widgets/InquiryForm";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Event } from "@/lib/entities/events";
 import { asset } from "@/lib/shared/asset";
@@ -14,7 +15,6 @@ interface Props {
 }
 
 export default function EventDetailClient({ event, detail }: Props) {
-  const [formSent, setFormSent] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,8 +34,8 @@ export default function EventDetailClient({ event, detail }: Props) {
       <section
         style={{
           position: "relative",
-          height: "100svh",
-          minHeight: "560px",
+          minHeight: "max(100svh, 560px)",
+          paddingTop: "108px",
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
@@ -73,7 +73,7 @@ export default function EventDetailClient({ event, detail }: Props) {
           style={{
             position: "relative",
             zIndex: 10,
-            padding: "0 40px 56px",
+            padding: "0 var(--gutter) var(--event-bottom, 56px)",
             maxWidth: "1320px",
             width: "100%",
             margin: "0 auto",
@@ -124,7 +124,7 @@ export default function EventDetailClient({ event, detail }: Props) {
           <h1
             className="display"
             style={{
-              fontSize: "clamp(48px, 9vw, 120px)",
+              fontSize: "clamp(30px, 9vw, 120px)",
               color: "#fff",
               maxWidth: "900px",
               marginBottom: "32px",
@@ -135,7 +135,7 @@ export default function EventDetailClient({ event, detail }: Props) {
           </h1>
 
           {/* Quick stats strip */}
-          <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "14px 32px", flexWrap: "wrap" }}>
             {[
               { icon: <Calendar size={14} />, text: event.dates },
               { icon: <MapPin size={14} />, text: `${event.location}, ${event.country}` },
@@ -169,8 +169,8 @@ export default function EventDetailClient({ event, detail }: Props) {
           href="#booking"
           style={{
             position: "absolute",
-            bottom: "48px",
-            right: "40px",
+            bottom: "var(--booking-bottom, 48px)",
+            right: "var(--gutter)",
             zIndex: 10,
             fontFamily: "var(--font-main)",
             fontSize: "13px",
@@ -180,7 +180,7 @@ export default function EventDetailClient({ event, detail }: Props) {
             color: "#fff",
             border: "2px solid rgba(255,255,255,0.6)",
             borderRadius: "30px",
-            padding: "14px 32px",
+            padding: "14px min(6vw, 32px)",
             textDecoration: "none",
             transition: "border-color 0.2s ease, background 0.2s ease, color 0.2s ease",
             backdropFilter: "blur(4px)",
@@ -258,7 +258,7 @@ export default function EventDetailClient({ event, detail }: Props) {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "1fr 1fr",
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
               gap: "1px",
               backgroundColor: "var(--c-surface-2)",
               alignSelf: "start",
@@ -272,7 +272,10 @@ export default function EventDetailClient({ event, detail }: Props) {
               { label: "Расстояние", value: detail?.distance ?? "—" },
               { label: "Макс. высота", value: detail?.maxAlt ?? "—" },
             ].map((item) => (
-              <div key={item.label} style={{ backgroundColor: "#fff", padding: "20px 22px" }}>
+              <div
+                key={item.label}
+                style={{ backgroundColor: "#fff", padding: "20px min(3vw, 22px)" }}
+              >
                 <div className="label" style={{ marginBottom: "6px" }}>
                   {item.label}
                 </div>
@@ -502,6 +505,49 @@ export default function EventDetailClient({ event, detail }: Props) {
         </section>
       )}
 
+      {/* ── GALLERY ──────────────────────────────────── */}
+      {detail?.gallery && detail.gallery.length > 0 && (
+        <section className="section-pad" style={{ backgroundColor: "#fff" }}>
+          <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
+            <p className="label" style={{ marginBottom: "12px" }}>
+              Атмосфера
+            </p>
+            <h2
+              className="display"
+              style={{
+                fontSize: "clamp(36px, 5vw, 72px)",
+                color: "var(--c-navy)",
+                marginBottom: "48px",
+              }}
+            >
+              Галерея
+            </h2>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
+                gap: "2px",
+                backgroundColor: "var(--c-surface-2)",
+              }}
+            >
+              {detail.gallery.map((src, i) => (
+                <div
+                  key={src + i}
+                  style={{
+                    aspectRatio: "4 / 3",
+                    backgroundImage: `url(${asset(src)})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    backgroundColor: "var(--c-navy)",
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── BOOKING FORM ─────────────────────────────── */}
       <section
         id="booking"
@@ -530,110 +576,9 @@ export default function EventDetailClient({ event, detail }: Props) {
           >
             Хотите участвовать?
           </h2>
-          <p
-            style={{
-              fontFamily: "var(--font-main)",
-              fontSize: "16px",
-              color: "rgba(255,255,255,0.6)",
-              lineHeight: 1.65,
-              marginBottom: "48px",
-            }}
-          >
-            Напишите нам и расскажите о своём опыте — ответим на вопросы и подскажем, как
-            подготовиться и присоединиться.
-          </p>
-
-          {formSent ? (
-            <div
-              style={{
-                padding: "40px",
-                backgroundColor: "rgba(117,181,208,0.12)",
-                border: "1px solid rgba(117,181,208,0.3)",
-              }}
-            >
-              <p
-                style={{
-                  fontFamily: "var(--font-main)",
-                  fontSize: "20px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  marginBottom: "8px",
-                }}
-              >
-                Сообщение отправлено!
-              </p>
-              <p
-                style={{
-                  fontFamily: "var(--font-main)",
-                  fontSize: "15px",
-                  color: "rgba(255,255,255,0.6)",
-                }}
-              >
-                Ответим в ближайшие пару дней.
-              </p>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setFormSent(true);
-              }}
-              style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-            >
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                <input required type="text" placeholder="Имя" style={darkInput} />
-                <input required type="tel" placeholder="Телефон" style={darkInput} />
-              </div>
-              <input required type="email" placeholder="Email" style={darkInput} />
-              <textarea
-                rows={3}
-                placeholder="Комментарий (опыт, вопросы)"
-                style={{ ...darkInput, resize: "none" }}
-              />
-
-              {/* Hidden field — event name */}
-              <input type="hidden" value={event.title} />
-
-              <button
-                type="submit"
-                style={{
-                  fontFamily: "var(--font-main)",
-                  fontSize: "13px",
-                  fontWeight: 700,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                  padding: "18px",
-                  border: "2px solid #fff",
-                  borderRadius: "30px",
-                  backgroundColor: "#fff",
-                  color: "var(--c-navy)",
-                  cursor: "pointer",
-                  marginTop: "8px",
-                  transition: "opacity 0.2s ease",
-                }}
-                onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLButtonElement).style.opacity = "0.85")
-                }
-                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.opacity = "1")}
-              >
-                Отправить
-              </button>
-            </form>
-          )}
+          <InquiryForm booking />
         </div>
       </section>
     </>
   );
 }
-
-const darkInput: React.CSSProperties = {
-  background: "transparent",
-  border: "1px solid rgba(117,181,208,0.2)",
-  color: "#fff",
-  fontFamily: "var(--font-main)",
-  fontSize: "15px",
-  padding: "16px 18px",
-  outline: "none",
-  width: "100%",
-  transition: "border-color 0.2s ease",
-};

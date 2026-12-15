@@ -1,16 +1,18 @@
+import { requirePublicSection } from "@/lib/entities/server/homeSections";
 import { notFound } from "next/navigation";
 import Header from "@/components/widgets/Header";
 import Footer from "@/components/widgets/Footer";
 import NewsDetailClient from "@/components/pages/NewsDetailClient";
-import { news, getNews } from "@/lib/entities/news";
+import { getNews, getAllNews } from "@/lib/entities/server/news";
 
-export function generateStaticParams() {
-  return news.map((n) => ({ id: String(n.id) }));
-}
+// content comes from the DB and can change any time via /admin — render per
+// request rather than baking it into the build (see ADMIN-ARCHITECTURE.html)
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const sections = requirePublicSection("news");
   const { id } = await params;
-  const item = getNews(Number(id));
+  const item = getNews(Number(id), sections);
   if (!item) return {};
   return {
     title: `${item.title} — Альпклуб МАИ`,
@@ -19,15 +21,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function NewsPage({ params }: { params: Promise<{ id: string }> }) {
+  const sections = requirePublicSection("news");
   const { id } = await params;
-  const item = getNews(Number(id));
+  const item = getNews(Number(id), sections);
   if (!item) notFound();
 
   return (
     <>
       <Header />
       <main>
-        <NewsDetailClient item={item} />
+        <NewsDetailClient item={item} allNews={getAllNews(sections)} />
       </main>
       <Footer />
     </>

@@ -1,14 +1,16 @@
+import { requirePublicSection } from "@/lib/entities/server/homeSections";
 import { notFound } from "next/navigation";
 import Header from "@/components/widgets/Header";
 import Footer from "@/components/widgets/Footer";
 import TeamDetailClient from "@/components/pages/TeamDetailClient";
-import { team, getMember } from "@/lib/entities/team";
+import { getMember } from "@/lib/entities/server/team";
 
-export function generateStaticParams() {
-  return team.map((m) => ({ id: String(m.id) }));
-}
+// content comes from the DB and can change any time via /admin — render per
+// request rather than baking it into the build (see ADMIN-ARCHITECTURE.html)
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  requirePublicSection("team");
   const { id } = await params;
   const member = getMember(Number(id));
   if (!member) return {};
@@ -19,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function TeamMemberPage({ params }: { params: Promise<{ id: string }> }) {
+  requirePublicSection("team");
   const { id } = await params;
   const member = getMember(Number(id));
   if (!member) notFound();

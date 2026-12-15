@@ -2,54 +2,11 @@
 
 import Link from "next/link";
 import { asset } from "@/lib/shared/asset";
+import { categoryColors, type Event } from "@/lib/entities/events";
 
-const events = [
-  {
-    id: 1,
-    title: "Эльбрус — Западная вершина",
-    location: "Кабардино-Балкария",
-    dates: "15 июл — 28 июл",
-    difficulty: "3Б",
-    category: "Альпинизм",
-    image: "/images/event-elbrus.jpg",
-  },
-  {
-    id: 2,
-    title: "Скальный лагерь Крым",
-    location: "Крым, Россия",
-    dates: "5 авг — 18 авг",
-    difficulty: "5b",
-    category: "Скалолазание",
-    image: "/images/event-crimea.jpg",
-  },
-  {
-    id: 3,
-    title: "Фанские горы — основной лагерь",
-    location: "Таджикистан",
-    dates: "10 авг — 25 авг",
-    difficulty: "4А",
-    category: "Альпинизм",
-    image: "/images/event-fan.jpg",
-  },
-  {
-    id: 4,
-    title: "Ледолазание в Приэльбрусье",
-    location: "Приэльбрусье, Россия",
-    dates: "20 янв — 28 янв",
-    difficulty: "WI4",
-    category: "Ледолазание",
-    image: "/images/event-ice.jpg",
-  },
-];
+export default function Events({ events }: { events: Event[] }) {
+  const upcoming = events.slice(0, 4);
 
-const categoryColors: Record<string, string> = {
-  Альпинизм: "#1b4579",
-  Скалолазание: "#2d6fa0",
-  Ледолазание: "#75b5d0",
-  Поход: "#3d7ea6",
-};
-
-export default function Events() {
   return (
     <section id="events" className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
       <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
@@ -67,7 +24,7 @@ export default function Events() {
             </p>
             <h2
               className="display"
-              style={{ fontSize: "clamp(40px, 7vw, 88px)", color: "var(--c-navy)" }}
+              style={{ fontSize: "clamp(32px, 9vw, 88px)", color: "var(--c-navy)" }}
             >
               Мероприятия
             </h2>
@@ -102,15 +59,12 @@ export default function Events() {
             gap: "24px",
           }}
         >
-          {events.map((ev) => (
+          {upcoming.map((ev) => (
             <EventCard key={ev.id} event={ev} />
           ))}
         </div>
 
-        <div
-          className="md:hidden"
-          style={{ display: "flex", justifyContent: "center", marginTop: "40px" }}
-        >
+        <div className="flex md:hidden" style={{ justifyContent: "center", marginTop: "40px" }}>
           <Link
             href="/events"
             style={{
@@ -133,7 +87,7 @@ export default function Events() {
   );
 }
 
-function EventCard({ event }: { event: (typeof events)[0] }) {
+function EventCard({ event }: { event: Event }) {
   return (
     <Link
       href={`/events/${event.id}`}

@@ -1,4 +1,4 @@
-"use client";
+import ClubVkLink from "./ClubVkLink";
 
 export default function Footer() {
   return (
@@ -6,7 +6,7 @@ export default function Footer() {
       style={{
         backgroundColor: "var(--c-navy-dark)",
         borderTop: "1px solid rgba(117,181,208,0.1)",
-        padding: "32px 40px",
+        padding: "32px var(--gutter) calc(32px + env(safe-area-inset-bottom))",
       }}
     >
       <div
@@ -43,29 +43,7 @@ export default function Footer() {
           © {new Date().getFullYear()} Альпинистская секция МАИ
         </span>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
-          {["VK", "Telegram", "Instagram"].map((s) => (
-            <a
-              key={s}
-              href="#"
-              style={{
-                fontFamily: "var(--font-main)",
-                fontSize: "11px",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                color: "var(--c-sky)",
-                opacity: 0.35,
-                textDecoration: "none",
-                transition: "opacity 0.2s ease",
-              }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.opacity = "1")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.opacity = "0.35")}
-            >
-              {s}
-            </a>
-          ))}
-        </div>
+        <ClubVkLink />
       </div>
     </footer>
   );

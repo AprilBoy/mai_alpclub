@@ -7,39 +7,46 @@ export default function Hero() {
   const bgRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const photo = bgRef.current;
+    if (!photo) return;
+    const desktop = window.matchMedia("(min-width: 64rem) and (pointer: fine)");
     const onScroll = () => {
-      if (bgRef.current) bgRef.current.style.transform = `translateY(${window.scrollY * 0.35}px)`;
+      photo.style.transform = `translateY(${window.scrollY * 0.35}px)`;
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const update = () => {
+      if (desktop.matches) {
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+      } else {
+        window.removeEventListener("scroll", onScroll);
+        photo.style.removeProperty("transform");
+      }
+    };
+    update();
+    desktop.addEventListener("change", update);
+    return () => {
+      desktop.removeEventListener("change", update);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
     <section
+      className="home-hero"
       style={{
         position: "relative",
         width: "100%",
-        height: "100svh",
-        minHeight: "560px",
         overflow: "hidden",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      {/* Parallax photo */}
       <div
         ref={bgRef}
+        className="hero-photo"
         style={{
-          position: "absolute",
-          inset: 0,
-          top: "-15%",
-          height: "130%",
           backgroundImage: `url(${asset("/images/main.jpg")})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundColor: "#1b4579",
-          willChange: "transform",
         }}
       />
 
@@ -117,7 +124,7 @@ export default function Hero() {
       <div
         style={{
           position: "absolute",
-          bottom: "32px",
+          bottom: "calc(32px + 100vh - 100svh + var(--hero-bleed))",
           left: "50%",
           transform: "translateX(-50%)",
           zIndex: 10,

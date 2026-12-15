@@ -31,8 +31,8 @@ export default function TeamDetailClient({ member }: { member: TeamMember }) {
       <section
         style={{
           position: "relative",
-          height: "70svh",
-          minHeight: "500px",
+          minHeight: "max(70svh, 500px)",
+          paddingTop: "calc(var(--header-height) + 72px)",
           overflow: "hidden",
           display: "flex",
           alignItems: "flex-end",
@@ -65,8 +65,8 @@ export default function TeamDetailClient({ member }: { member: TeamMember }) {
           href="/#team"
           style={{
             position: "absolute",
-            top: "96px",
-            left: "40px",
+            top: "calc(var(--header-height) + 24px)",
+            left: "var(--gutter)",
             display: "flex",
             alignItems: "center",
             gap: "6px",
@@ -96,7 +96,7 @@ export default function TeamDetailClient({ member }: { member: TeamMember }) {
             width: "100%",
             maxWidth: "1320px",
             margin: "0 auto",
-            padding: "0 40px 56px",
+            padding: "0 var(--gutter) 56px",
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
@@ -122,7 +122,7 @@ export default function TeamDetailClient({ member }: { member: TeamMember }) {
             <h1
               className="display"
               style={{
-                fontSize: "clamp(40px, 7vw, 88px)",
+                fontSize: "clamp(32px, 7vw, 88px)",
                 color: "#fff",
                 marginBottom: "12px",
               }}
@@ -209,14 +209,14 @@ export default function TeamDetailClient({ member }: { member: TeamMember }) {
       </section>
 
       {/* ── Body ── */}
-      <section style={{ backgroundColor: "var(--c-surface-1)", padding: "80px 40px 0" }}>
+      <section style={{ backgroundColor: "var(--c-surface-1)", padding: "80px var(--gutter) 0" }}>
         <div
           style={{
             maxWidth: "1320px",
             margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "minmax(0,1fr) 320px",
-            gap: "80px",
+            gridTemplateColumns: "var(--detail-columns, minmax(0,1fr) 320px)",
+            gap: "var(--detail-gap, 80px)",
             alignItems: "start",
           }}
         >
@@ -347,7 +347,7 @@ export default function TeamDetailClient({ member }: { member: TeamMember }) {
           </div>
 
           {/* Sidebar */}
-          <div style={{ position: "sticky", top: "100px" }}>
+          <div className="lg:sticky lg:top-[100px]">
             <div style={{ backgroundColor: "#fff", padding: "32px", marginBottom: "2px" }}>
               <p className="label" style={{ marginBottom: "20px" }}>
                 О человеке

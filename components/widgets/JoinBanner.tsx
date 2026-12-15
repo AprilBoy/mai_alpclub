@@ -13,7 +13,7 @@ export default function JoinBanner() {
         justifyContent: "center",
         textAlign: "center",
         overflow: "hidden",
-        padding: "80px 40px",
+        padding: "80px var(--gutter)",
       }}
     >
       {/* Photo */}
