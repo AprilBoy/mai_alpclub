@@ -116,6 +116,7 @@ $json = json_encode($boot, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?=htmlspecialchars($title)?></title>
+<!-- site-icons -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 <?php if ($admin): ?><link rel="stylesheet" href="/assets/admin.css"><?php endif ?>

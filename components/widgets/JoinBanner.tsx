@@ -45,13 +45,18 @@ export default function JoinBanner() {
         }}
       />
 
-      <div style={{ position: "relative", zIndex: 10, maxWidth: "760px" }}>
+      <div style={{ position: "relative", zIndex: 10, width: "100%", maxWidth: "900px" }}>
         <p className="label" style={{ color: "rgba(117,181,208,0.7)", marginBottom: "16px" }}>
           Присоединяйся
         </p>
         <h2
           className="display"
-          style={{ fontSize: "clamp(40px, 8vw, 100px)", color: "#fff", marginBottom: "20px" }}
+          style={{
+            fontSize: "clamp(min(40px, 10vw), 8vw, 100px)",
+            whiteSpace: "nowrap",
+            color: "#fff",
+            marginBottom: "20px",
+          }}
         >
           начни своё
           <br />
@@ -67,12 +72,18 @@ export default function JoinBanner() {
             margin: "0 auto 40px",
           }}
         >
-          Тренировки каждый вторник и четверг с 19:00 в спортзале МАИ. Просто приходите — снаряжение
-          для новичков в клубе найдётся.
+          Тренировки каждый понедельник и четверг с 19:00 на скалодроме МАИ. Просто приходите —
+          снаряжение для новичков в клубе найдётся.
         </p>
 
         <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-          <button className="btn-outline-white">Написать нам</button>
+          <a
+            href="https://t.me/Kir_von?text=Привет! Хочу присоединиться к альпклубу МАИ"
+            target="_blank"
+            className="btn-outline-white"
+          >
+            Написать нам
+          </a>
         </div>
       </div>
     </section>

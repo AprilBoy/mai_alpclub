@@ -1,14 +1,11 @@
 "use client";
 
 import InquiryForm from "./InquiryForm";
-import ClubVkLink from "./ClubVkLink";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { MapPin, Clock } from "lucide-react";
 
 const contactItems = [
   { icon: MapPin, label: "Адрес", value: "Москва, Дубосековская, 13" },
-  { icon: Phone, label: "Телефон", value: "+7 (495) 000-00-00" },
-  { icon: Mail, label: "Email", value: "alpclub@mai.ru" },
-  { icon: Clock, label: "Тренировки", value: "Вт, Чт — 19:00–21:00 / Сб — 11:00–14:00" },
+  { icon: Clock, label: "Тренировки", value: "Пн, Чт — 19:00–22:00 / Сб — 10:00–13:00" },
 ];
 
 export default function Contacts({ showForm }: { showForm: boolean }) {
@@ -85,13 +82,6 @@ export default function Contacts({ showForm }: { showForm: boolean }) {
                 </div>
               </div>
             ))}
-
-            <div>
-              <p className="label" style={{ color: "rgba(117,181,208,0.5)", marginBottom: "16px" }}>
-                Социальные сети
-              </p>
-              <ClubVkLink />
-            </div>
           </div>
 
           {showForm && <InquiryForm />}

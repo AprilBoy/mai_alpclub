@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LegalDocument, titles } from "../components/pages/LegalDocument";
@@ -5,7 +6,7 @@ import { build } from "esbuild";
 import { DatabaseSync } from "node:sqlite";
 import {
   cpSync,
-  existsSync,
+  readdirSync,
   mkdirSync,
   readFileSync,
   writeFileSync,
@@ -27,7 +28,6 @@ const root = join(staging, "public_html");
 const privateDir = join(staging, "private");
 for (const name of [
   "public_html/.htaccess",
-  "public_html/index.php",
   "private/api.php",
   "private/media.php",
   "private/admin.php",
@@ -35,10 +35,6 @@ for (const name of [
 ]) {
   cpSync(join("timeweb", name), join(staging, name));
 }
-cpSync("public/images", join(privateDir, "images"), {
-  recursive: true,
-  filter: (path) => path === "public/images" || /\.(jpe?g|png|gif|webp|svg|avif|ico)$/i.test(path),
-});
 mkdirSync(join(privateDir, "uploads"));
 const assets = join(root, "assets");
 await build({
@@ -79,7 +75,45 @@ const css = await postcss([tailwind({ optimize: true })]).process(
 );
 writeFileSync(join(assets, "site.css"), css.css);
 cpSync("app/admin/admin.css", join(assets, "admin.css"));
-cpSync("app/favicon.ico", join(root, "favicon.ico"));
+// Only regular files that the PHP media route can serve are eligible for export.
+const availableImages = new Set(
+  readdirSync("public/images", { withFileTypes: true })
+    .filter((file) => file.isFile() && /\.(jpe?g|png|gif|webp|svg|avif|ico)$/i.test(file.name))
+    .map((file) => "/images/" + file.name),
+);
+const usedImages = new Set<string>();
+function includeImage(path: unknown) {
+  if (typeof path !== "string" || !path.startsWith("/images/")) return true;
+  if (!availableImages.has(path)) return false;
+  usedImages.add(path);
+  return true;
+}
+
+// Collect literal image URLs from the bundled widgets and styles, including admin CSS.
+for (const file of readdirSync(assets)) {
+  if (!/\.(js|css)$/.test(file)) continue;
+  const source = readFileSync(join(assets, file), "utf8");
+  for (const [path] of source.matchAll(
+    /\/images\/[^/"'`?#()\r\n]+?\.(?:jpe?g|png|gif|webp|svg|avif|ico)\b/gi,
+  )) {
+    if (!includeImage(path)) throw new Error(`В ${file} отсутствует ресурс: ${path}`);
+  }
+}
+
+const icons = [
+  ["favicon.ico", "icon", "image/x-icon"],
+  ["apple-icon.png", "apple-touch-icon", "image/png"],
+]
+  .map(([file, rel, type]) => {
+    const bytes = readFileSync(join("app", file));
+    writeFileSync(join(root, file), bytes);
+    const version = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+    return `<link rel="${rel}" type="${type}" href="/${file}?v=${version}">`;
+  })
+  .join("\n");
+
+const index = readFileSync("timeweb/public_html/index.php", "utf8");
+writeFileSync(join(root, "index.php"), index.replace("<!-- site-icons -->", icons));
 
 for (const kind of ["privacy", "consent"] as const) {
   const body = renderToStaticMarkup(createElement(LegalDocument, { kind }));
@@ -91,6 +125,7 @@ for (const kind of ["privacy", "consent"] as const) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${titles[kind]}</title>
+${icons}
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>${body}</body></html>`,
   );
@@ -125,14 +160,24 @@ for (const config of Object.values(collections)) {
   const rows = db.prepare(`SELECT * FROM ${config.table}`).all();
   for (const row of rows) {
     const { id, ...record } = deserializeRecord(config, row);
+    function collect(path: unknown) {
+      if (includeImage(path)) return true;
+      console.warn(config.slug, id, "Пропущено отсутствующее фото:", path);
+      return false;
+    }
     for (const field of config.fields) {
-      const images = record[field.key];
-      if (field.kind !== "image-list" || !Array.isArray(images)) continue;
-      record[field.key] = images.filter((path: string) => {
-        if (!path.startsWith("/images/") || existsSync(join(privateDir, path))) return true;
-        console.warn(config.slug, id, "Пропущено отсутствующее фото:", path);
-        return false;
-      });
+      const value = record[field.key];
+      if (field.kind === "image") collect(value);
+      if (!Array.isArray(value)) continue;
+      if (field.kind === "image-list") record[field.key] = value.filter(collect);
+      if (field.kind === "gallery") {
+        record[field.key] = value.filter((photo) => collect(photo?.src));
+      }
+      if (field.key === "body") {
+        record[field.key] = value.filter(
+          (block) => block?.type !== "image" || collect(block.content),
+        );
+      }
     }
     const keyValue = integer ? Number(id) : "0x" + Buffer.from(String(id)).toString("hex");
     inserts.push(`INSERT INTO ${table} (id,payload) VALUES (${keyValue},${hex(record)});`);
@@ -143,6 +188,11 @@ const settings = db.prepare("SELECT value FROM site_settings WHERE key='home_sec
 const sections = settings ? parseHomeSections(settings.value) : defaultHomeSections;
 if (!sections) throw new Error("Проверьте настройки главной страницы");
 db.close();
+mkdirSync(join(privateDir, "images"));
+for (const path of usedImages) {
+  cpSync(join("public", path), join(privateDir, path));
+}
+console.log("Изображений в архиве:", usedImages.size);
 writeFileSync(
   join(privateDir, "install.sql"),
   [

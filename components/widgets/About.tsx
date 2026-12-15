@@ -64,9 +64,14 @@ export default function About() {
               </p>
             </div>
 
-            <button className="btn-solid" style={{ marginTop: "36px" }}>
+            <a
+              href="https://t.me/Kir_von?text=Привет! Хочу присоединиться к альпклубу МАИ"
+              target="_blank"
+              className="btn-solid"
+              style={{ marginTop: "36px" }}
+            >
               Вступить в клуб
-            </button>
+            </a>
           </div>
 
           {/* Right */}
