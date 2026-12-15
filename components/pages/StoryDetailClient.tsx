@@ -35,8 +35,8 @@ export default function StoryDetailClient({ story }: { story: Story }) {
       <section
         style={{
           position: "relative",
-          height: "65svh",
-          minHeight: "440px",
+          minHeight: "max(65svh, 440px)",
+          paddingTop: "calc(var(--header-height) + 72px)",
           overflow: "hidden",
           display: "flex",
           alignItems: "flex-end",
@@ -70,8 +70,8 @@ export default function StoryDetailClient({ story }: { story: Story }) {
           href="/#stories"
           style={{
             position: "absolute",
-            top: "96px",
-            left: "40px",
+            top: "calc(var(--header-height) + 24px)",
+            left: "var(--gutter)",
             display: "flex",
             alignItems: "center",
             gap: "6px",
@@ -101,7 +101,7 @@ export default function StoryDetailClient({ story }: { story: Story }) {
             width: "100%",
             maxWidth: "1320px",
             margin: "0 auto",
-            padding: "0 40px 56px",
+            padding: "0 var(--gutter) 56px",
           }}
         >
           <span
@@ -163,7 +163,7 @@ export default function StoryDetailClient({ story }: { story: Story }) {
 
       {/* ── Gallery ── */}
       {story.gallery.length > 0 && (
-        <section style={{ backgroundColor: "var(--c-navy)", padding: "80px 40px" }}>
+        <section style={{ backgroundColor: "var(--c-navy)", padding: "80px var(--gutter)" }}>
           <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
             <p className="label" style={{ color: "rgba(117,181,208,0.5)", marginBottom: "12px" }}>
               Фотографии
@@ -361,14 +361,16 @@ export default function StoryDetailClient({ story }: { story: Story }) {
       )}
 
       {/* ── Article ── */}
-      <section style={{ backgroundColor: "var(--c-surface-1)", padding: "80px 40px 120px" }}>
+      <section
+        style={{ backgroundColor: "var(--c-surface-1)", padding: "80px var(--gutter) 120px" }}
+      >
         <div
           style={{
             maxWidth: "1320px",
             margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "minmax(0,1fr) 280px",
-            gap: "80px",
+            gridTemplateColumns: "var(--detail-columns, minmax(0,1fr) 280px)",
+            gap: "var(--detail-gap, 80px)",
             alignItems: "start",
           }}
         >
@@ -399,7 +401,7 @@ export default function StoryDetailClient({ story }: { story: Story }) {
           </article>
 
           {/* Sidebar */}
-          <aside style={{ position: "sticky", top: "100px" }}>
+          <aside className="lg:sticky lg:top-[100px]">
             {/* Author card */}
             <div
               style={{

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  --page-padding: 40px;
+  --gutter: max(var(--page-padding), env(safe-area-inset-left), env(safe-area-inset-right));
+  --header-height: calc(72px + env(safe-area-inset-top));
   --font-main: "Onest", arial, helvetica, sans-serif;
 
   /* ── Palette ──────────────────────────────────────── */
@@ -40,6 +43,48 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+/* Continue the visible background behind Safari’s floating toolbar and during overscroll. */
+html:has(footer),
+body:has(footer) {
+  background-color: var(--c-navy-dark);
+}
+
+html:has(#mobile-menu:not([inert])),
+body:has(#mobile-menu:not([inert])) {
+  background-color: var(--c-sky);
+}
+
+.home-hero {
+  --hero-bleed: env(safe-area-inset-bottom, 0px);
+
+  height: 100vh;
+  min-height: max(560px, 100lvh);
+  box-sizing: content-box;
+  padding-bottom: var(--hero-bleed);
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  background-color: var(--c-navy);
+  background-size: cover;
+  background-position: center;
+}
+
+@media (width >= 64rem) and (pointer: fine) {
+  .hero-photo {
+    inset: -15% 0;
+    will-change: transform;
+  }
+}
+
+/* Keep the photo behind the floating toolbar as it collapses on the first swipe. */
+@media (pointer: coarse) and (orientation: portrait) and (width <= 600px) {
+  .home-hero {
+    --hero-bleed: max(80px, 100lvh - 100svh, env(safe-area-inset-bottom, 0px));
+  }
 }
 
 ::selection {
@@ -195,11 +240,238 @@ body {
 
 /* ─── Section spacing ─────────────────────────────────────────── */
 .section-pad {
-  padding: 100px 40px;
+  padding: 100px var(--gutter);
 }
 
 @media (width <= 768px) {
   .section-pad {
-    padding: 64px 20px;
+    padding: 64px var(--gutter);
   }
+}
+
+/* ─── Rich text article body (news) ──────────────────────────────── */
+.news-content {
+  font-family: var(--font-main);
+  font-size: 18px;
+  line-height: 1.75;
+  color: #555;
+  max-width: 720px;
+}
+
+.news-content > *:first-child {
+  color: var(--c-navy);
+  font-weight: 500;
+}
+
+.news-content p {
+  margin-bottom: 28px;
+}
+
+.news-content h2,
+.news-content h3 {
+  color: var(--c-navy);
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 8px 0 20px;
+}
+
+.news-content h2 {
+  font-size: 32px;
+}
+
+.news-content h3 {
+  font-size: 24px;
+}
+
+.news-content ul,
+.news-content ol {
+  margin: 0 0 28px 24px;
+}
+
+.news-content li {
+  margin-bottom: 8px;
+}
+
+.news-content blockquote {
+  border-left: 4px solid var(--c-sky);
+  padding-left: 20px;
+  margin: 0 0 28px;
+  color: var(--c-muted);
+  font-style: italic;
+}
+
+.news-content a {
+  color: var(--c-navy);
+  text-decoration: underline;
+}
+
+.news-content strong {
+  color: var(--c-navy);
+}
+
+.site-header:has(~ main > :is(.events-intro, .section-pad):first-child) {
+  background-color: var(--c-navy);
+}
+
+main section[id] {
+  scroll-margin-top: var(--header-height);
+}
+
+main :is(h1, h2, h3, p, a, blockquote, .label) {
+  overflow-wrap: anywhere;
+}
+
+.news-row {
+  display: grid;
+  grid-template-columns: clamp(110px, 14vw, 170px) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (width < 64rem) {
+  :root {
+    --detail-columns: minmax(0, 1fr);
+    --detail-gap: 40px;
+    --event-bottom: 116px;
+    --booking-bottom: 32px;
+  }
+}
+
+@media (width <= 768px) {
+  :root {
+    --page-padding: 20px;
+    --row-inset: 0px;
+  }
+}
+
+@media (width <= 540px) {
+  .events-intro .label {
+    letter-spacing: 0.1em;
+  }
+
+  .news-row,
+  .schedule-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .news-row > :first-child,
+  .schedule-row > :first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+  }
+
+  .schedule-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .schedule-row > :last-child {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+.inquiry,
+.inquiry fieldset,
+.inquiry-fields {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.inquiry {
+  text-align: left;
+  color: #e6f4ff;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.inquiry > :where(p:first-child) {
+  font-weight: 700;
+  padding: 14px 16px;
+  border-left: 3px solid var(--c-sky);
+  background: rgb(255 255 255 / 8%);
+}
+
+.inquiry-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.inquiry :is(input:not([type="checkbox"]), textarea) {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid rgb(255 255 255 / 32%);
+  padding: 14px;
+  background: transparent;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.inquiry :disabled::placeholder {
+  color: #c1d9ee;
+}
+
+.inquiry-choice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.inquiry-choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--c-sky);
+}
+
+.inquiry button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.inquiry a,
+.legal-document a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-document {
+  max-width: 840px;
+  margin: auto;
+  padding: 48px var(--gutter) 80px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.legal-document h1 {
+  font-weight: 800;
+  font-size: clamp(26px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 24px 0;
+}
+
+.legal-document h2 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 28px 0 8px;
+}
+
+.legal-document p {
+  margin-bottom: 14px;
+}
+
+.legal-document .draft {
+  padding: 16px;
+  background: #fff;
+  border-left: 4px solid var(--c-mid);
 }

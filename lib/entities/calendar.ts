@@ -18,101 +18,6 @@ export const calendarEntryTypeMeta: Record<CalendarEntryType, { label: string; c
   клуб: { label: "Клубные даты", color: "#75b5d0" },
 };
 
-export const calendarEntries: CalendarEntry[] = [
-  {
-    id: "bezengi-2026",
-    title: "Безенги — учебный лагерь",
-    type: "сборы",
-    start: "2026-07-01",
-    end: "2026-07-14",
-    href: "/events/5",
-  },
-  {
-    id: "lecture-altitude-2026",
-    title: "Открытая лекция: подготовка к высоте",
-    type: "клуб",
-    start: "2026-07-09",
-    note: "ДС МАИ, аудитория при скалодроме, 19:30",
-  },
-  {
-    id: "elbrus-2026",
-    title: "Эльбрус — Западная вершина",
-    type: "сборы",
-    start: "2026-07-15",
-    end: "2026-07-28",
-    href: "/events/1",
-  },
-  {
-    id: "rock-starts-2026",
-    title: "Клубные скальные старты",
-    type: "соревнования",
-    start: "2026-07-19",
-    note: "Скалодром ДС МАИ, регистрация у тренера",
-  },
-  {
-    id: "crimea-2026",
-    title: "Скальный лагерь Крым",
-    type: "сборы",
-    start: "2026-08-05",
-    end: "2026-08-18",
-    href: "/events/2",
-  },
-  {
-    id: "fan-2026",
-    title: "Фанские горы",
-    type: "сборы",
-    start: "2026-08-10",
-    end: "2026-08-25",
-    href: "/events/3",
-  },
-  {
-    id: "cross-2026",
-    title: "Кросс альпинистов МАИ",
-    type: "соревнования",
-    start: "2026-09-06",
-    note: "Парк Покровское-Стрешнево, старт в 11:00",
-  },
-  {
-    id: "dombai-2026",
-    title: "Домбай — скальный марафон",
-    type: "сборы",
-    start: "2026-09-12",
-    end: "2026-09-20",
-    href: "/events/6",
-  },
-  {
-    id: "season-open-2026",
-    title: "День клуба — встреча сезона",
-    type: "клуб",
-    start: "2026-09-24",
-    note: "Разбор летних сборов, планы на зиму, чай",
-  },
-  {
-    id: "ebc-2026",
-    title: "Гималаи — Базовый лагерь Эвереста",
-    type: "сборы",
-    start: "2026-10-03",
-    end: "2026-10-20",
-    href: "/events/7",
-  },
-  {
-    id: "ice-2027",
-    title: "Ледолазание в Приэльбрусье",
-    type: "сборы",
-    start: "2027-01-20",
-    end: "2027-01-28",
-    href: "/events/4",
-  },
-  {
-    id: "winter-hike-2027",
-    title: "Кавказ — Зимний поход",
-    type: "сборы",
-    start: "2027-02-10",
-    end: "2027-02-17",
-    href: "/events/8",
-  },
-];
-
 export const monthNames = [
   "Январь",
   "Февраль",
@@ -158,12 +63,16 @@ export function formatDay(iso: string): string {
   return `${d} ${monthNamesGenitive[m - 1]} ${y}`;
 }
 
-export function entriesOnDay(iso: string): CalendarEntry[] {
-  return calendarEntries.filter((e) => e.start <= iso && iso <= (e.end ?? e.start));
+export function entriesOnDay(entries: CalendarEntry[], iso: string): CalendarEntry[] {
+  return entries.filter((e) => e.start <= iso && iso <= (e.end ?? e.start));
 }
 
-export function entriesInMonth(year: number, month: number): CalendarEntry[] {
+export function entriesInMonth(
+  entries: CalendarEntry[],
+  year: number,
+  month: number,
+): CalendarEntry[] {
   const first = `${year}-${String(month + 1).padStart(2, "0")}-01`;
   const last = `${year}-${String(month + 1).padStart(2, "0")}-31`;
-  return calendarEntries.filter((e) => e.start <= last && (e.end ?? e.start) >= first);
+  return entries.filter((e) => e.start <= last && (e.end ?? e.start) >= first);
 }

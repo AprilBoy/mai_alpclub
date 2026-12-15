@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { stories } from "@/lib/entities/stories";
+import type { Story } from "@/lib/entities/stories";
 import { asset } from "@/lib/shared/asset";
 
-export default function Stories() {
+export default function Stories({ stories }: { stories: Story[] }) {
   return (
     <section id="stories" className="section-pad" style={{ backgroundColor: "var(--c-surface-1)" }}>
       <div style={{ maxWidth: "1320px", margin: "0 auto" }}>
@@ -38,7 +38,7 @@ export default function Stories() {
   );
 }
 
-function StoryCard({ story }: { story: (typeof stories)[0] }) {
+function StoryCard({ story }: { story: Story }) {
   return (
     <Link href={`/stories/${story.id}`} style={{ textDecoration: "none", display: "block" }}>
       <article style={{ cursor: "pointer" }}>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
 import "./globals.css";
 
@@ -8,6 +8,8 @@ const onest = Onest({
   weight: ["300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
 });
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: "Альпклуб МАИ — Секция альпинизма Московского авиационного института",
@@ -22,7 +24,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className={`${onest.variable} h-full`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

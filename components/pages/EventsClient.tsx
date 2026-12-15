@@ -1,27 +1,35 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { events, categories, categoryColors, type Category } from "@/lib/entities/events";
+import { categories, categoryColors, type Category, type Event } from "@/lib/entities/events";
+import type { CalendarEntry } from "@/lib/entities/calendar";
 import { asset } from "@/lib/shared/asset";
 import { MapPin, Calendar } from "lucide-react";
 import EventsCalendar from "@/components/widgets/EventsCalendar";
 
-export default function EventsClient() {
+export default function EventsClient({
+  events,
+  calendarEntries,
+}: {
+  events: Event[];
+  calendarEntries?: CalendarEntry[];
+}) {
   const [activeCategory, setActiveCategory] = useState<Category>("Все");
 
   const filtered = useMemo(() => {
     return activeCategory === "Все" ? events : events.filter((e) => e.category === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, events]);
 
   return (
     <>
       {/* ── Hero ─────────────────────────────────────── */}
       <section
+        className="events-intro"
         style={{
           paddingTop: "140px",
           paddingBottom: "80px",
-          paddingLeft: "40px",
-          paddingRight: "40px",
+          paddingLeft: "var(--gutter)",
+          paddingRight: "var(--gutter)",
           backgroundColor: "var(--c-surface-1)",
           borderBottom: "1px solid var(--c-surface-2)",
         }}
@@ -33,7 +41,7 @@ export default function EventsClient() {
           <h1
             className="display"
             style={{
-              fontSize: "clamp(52px, 10vw, 130px)",
+              fontSize: "clamp(32px, 10vw, 130px)",
               color: "var(--c-navy)",
               lineHeight: 0.88,
               marginBottom: "32px",
@@ -60,7 +68,7 @@ export default function EventsClient() {
           <div
             style={{
               display: "flex",
-              gap: "40px",
+              gap: "clamp(10px, 3vw, 40px)",
               marginTop: "48px",
               flexWrap: "wrap",
             }}
@@ -92,17 +100,17 @@ export default function EventsClient() {
       </section>
 
       {/* ── Calendar ─────────────────────────────────── */}
-      <EventsCalendar />
+      {calendarEntries && <EventsCalendar entries={calendarEntries} />}
 
       {/* ── Filters ──────────────────────────────────── */}
       <section
+        className="md:sticky"
         style={{
-          position: "sticky",
-          top: "72px",
+          top: "var(--header-height)",
           zIndex: 40,
           backgroundColor: "var(--c-surface-1)",
           borderBottom: "1px solid var(--c-surface-2)",
-          padding: "0 40px",
+          padding: "0 var(--gutter)",
         }}
       >
         <div
@@ -220,7 +228,7 @@ function CategoryTab({
   );
 }
 
-function EventCard({ event }: { event: (typeof events)[0] }) {
+function EventCard({ event }: { event: Event }) {
   return (
     <div
       className="card-hover"

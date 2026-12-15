@@ -1,14 +1,16 @@
+import { requirePublicSection } from "@/lib/entities/server/homeSections";
 import { notFound } from "next/navigation";
 import Header from "@/components/widgets/Header";
 import Footer from "@/components/widgets/Footer";
 import StoryDetailClient from "@/components/pages/StoryDetailClient";
-import { stories, getStory } from "@/lib/entities/stories";
+import { getStory } from "@/lib/entities/server/stories";
 
-export function generateStaticParams() {
-  return stories.map((s) => ({ id: String(s.id) }));
-}
+// content comes from the DB and can change any time via /admin — render per
+// request rather than baking it into the build (see ADMIN-ARCHITECTURE.html)
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  requirePublicSection("stories");
   const { id } = await params;
   const story = getStory(Number(id));
   if (!story) return {};
@@ -19,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function StoryPage({ params }: { params: Promise<{ id: string }> }) {
+  requirePublicSection("stories");
   const { id } = await params;
   const story = getStory(Number(id));
   if (!story) notFound();

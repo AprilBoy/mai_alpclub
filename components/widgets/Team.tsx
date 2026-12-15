@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { Mail } from "lucide-react";
-import { team } from "@/lib/entities/team";
+import type { TeamMember } from "@/lib/entities/team";
 import { asset } from "@/lib/shared/asset";
 
-export default function Team() {
+export default function Team({ team }: { team: TeamMember[] }) {
   return (
     <section
       id="team"
@@ -39,7 +39,7 @@ export default function Team() {
   );
 }
 
-function TeamCard({ member }: { member: (typeof team)[0] }) {
+function TeamCard({ member }: { member: TeamMember }) {
   return (
     <div>
       <Link href={`/team/${member.id}`} style={{ textDecoration: "none", display: "block" }}>

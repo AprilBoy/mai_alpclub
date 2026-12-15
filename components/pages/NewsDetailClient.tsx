@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ChevronLeft, ArrowUpRight } from "lucide-react";
-import { news, formatNewsDate, type NewsItem } from "@/lib/entities/news";
+import { formatNewsDate, type NewsItem } from "@/lib/entities/news";
+import { asset } from "@/lib/shared/asset";
 
 const tagColors: Record<string, string> = {
   Сборы: "#75b5d0",
@@ -11,8 +12,15 @@ const tagColors: Record<string, string> = {
   Клуб: "rgba(255,255,255,0.55)",
 };
 
-export default function NewsDetailClient({ item }: { item: NewsItem }) {
-  const others = news.filter((n) => n.id !== item.id).slice(0, 3);
+export default function NewsDetailClient({
+  item,
+  allNews,
+}: {
+  item: NewsItem;
+  allNews: NewsItem[];
+}) {
+  const others = allNews.filter((n) => n.id !== item.id).slice(0, 3);
+  const hasGallery = !!item.gallery && item.gallery.length > 0;
 
   return (
     <>
@@ -20,7 +28,7 @@ export default function NewsDetailClient({ item }: { item: NewsItem }) {
       <section
         style={{
           background: "linear-gradient(160deg, var(--c-navy) 0%, var(--c-navy-dark) 100%)",
-          padding: "160px 40px 72px",
+          padding: "160px var(--gutter) 72px",
         }}
       >
         <div style={{ maxWidth: "860px", margin: "0 auto" }}>
@@ -94,67 +102,103 @@ export default function NewsDetailClient({ item }: { item: NewsItem }) {
       </section>
 
       {/* ── Body ── */}
-      <section style={{ backgroundColor: "#fff", padding: "72px 40px 96px" }}>
-        <div style={{ maxWidth: "860px", margin: "0 auto" }}>
-          {item.content.map((paragraph, i) => (
-            <p
-              key={i}
-              style={{
-                fontFamily: "var(--font-main)",
-                fontSize: "18px",
-                lineHeight: 1.75,
-                color: i === 0 ? "var(--c-navy)" : "#555",
-                fontWeight: i === 0 ? 500 : 400,
-                marginBottom: "28px",
-                maxWidth: "720px",
-              }}
-            >
-              {paragraph}
-            </p>
-          ))}
+      <section style={{ backgroundColor: "#fff", padding: "72px var(--gutter) 96px" }}>
+        <div style={{ maxWidth: hasGallery ? "1320px" : "860px", margin: "0 auto" }}>
+          <div
+            style={
+              hasGallery
+                ? {
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 560px), 1fr))",
+                    gap: "56px",
+                    alignItems: "start",
+                  }
+                : undefined
+            }
+          >
+            <div>
+              <div className="news-content" dangerouslySetInnerHTML={{ __html: item.content }} />
 
-          {item.eventHref && (
-            <Link
-              href={item.eventHref}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "10px",
-                marginTop: "12px",
-                padding: "18px 28px",
-                backgroundColor: "var(--c-surface-1)",
-                borderLeft: "4px solid var(--c-sky)",
-                textDecoration: "none",
-                transition: "background 0.2s ease",
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
-                  "var(--c-surface-2)")
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
-                  "var(--c-surface-1)")
-              }
-            >
-              <span
-                style={{
-                  fontFamily: "var(--font-main)",
-                  fontSize: "14px",
-                  fontWeight: 800,
-                  color: "var(--c-navy)",
-                }}
-              >
-                {item.eventLabel ?? "Смотреть мероприятие"}
-              </span>
-              <ArrowUpRight size={16} style={{ color: "var(--c-sky)" }} />
-            </Link>
-          )}
+              {item.eventHref && (
+                <Link
+                  href={item.eventHref}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    marginTop: "12px",
+                    padding: "18px 28px",
+                    backgroundColor: "var(--c-surface-1)",
+                    borderLeft: "4px solid var(--c-sky)",
+                    textDecoration: "none",
+                    transition: "background 0.2s ease",
+                  }}
+                  onMouseEnter={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                      "var(--c-surface-2)")
+                  }
+                  onMouseLeave={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                      "var(--c-surface-1)")
+                  }
+                >
+                  <span
+                    style={{
+                      fontFamily: "var(--font-main)",
+                      fontSize: "14px",
+                      fontWeight: 800,
+                      color: "var(--c-navy)",
+                    }}
+                  >
+                    {item.eventLabel ?? "Смотреть мероприятие"}
+                  </span>
+                  <ArrowUpRight size={16} style={{ color: "var(--c-sky)" }} />
+                </Link>
+              )}
+            </div>
+
+            {hasGallery && (
+              <div style={{ columnCount: 2, columnGap: "16px" }}>
+                {item.gallery!.map((src, i) => (
+                  <div
+                    key={src + i}
+                    style={{
+                      position: "relative",
+                      breakInside: "avoid",
+                      marginBottom: "16px",
+                      backgroundColor: "var(--c-surface-2)",
+                      transition: "transform 0.3s ease",
+                      transformOrigin: "center",
+                      boxShadow: "0 0 0 rgba(0,0,0,0)",
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget as HTMLDivElement;
+                      el.style.transform = "scale(1.5)";
+                      el.style.zIndex = "2";
+                      el.style.boxShadow = "0 16px 40px rgba(18,47,85,0.25)";
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget as HTMLDivElement;
+                      el.style.transform = "scale(1)";
+                      el.style.zIndex = "0";
+                      el.style.boxShadow = "0 0 0 rgba(0,0,0,0)";
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={asset(src)} alt="" style={{ width: "100%", display: "block" }} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
       {/* ── Other news ── */}
       {others.length > 0 && (
-        <section style={{ backgroundColor: "var(--c-surface-1)", padding: "64px 40px 80px" }}>
+        <section
+          style={{ backgroundColor: "var(--c-surface-1)", padding: "64px var(--gutter) 80px" }}
+        >
           <div style={{ maxWidth: "860px", margin: "0 auto" }}>
             <p className="label" style={{ marginBottom: "28px" }}>
               Другие новости

@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import {
-  calendarEntries,
   calendarEntryTypeMeta,
   entriesOnDay,
   entriesInMonth,
@@ -20,21 +19,20 @@ function iso(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/* Границы навигации — по данным календаря */
-const firstEntry = calendarEntries.reduce((a, b) => (a.start < b.start ? a : b));
-const lastEntry = calendarEntries.reduce((a, b) =>
-  (a.end ?? a.start) > (b.end ?? b.start) ? a : b,
-);
-const MIN_MONTH: [number, number] = [
-  Number(firstEntry.start.slice(0, 4)),
-  Number(firstEntry.start.slice(5, 7)) - 1,
-];
-const MAX_MONTH: [number, number] = [
-  Number((lastEntry.end ?? lastEntry.start).slice(0, 4)),
-  Number((lastEntry.end ?? lastEntry.start).slice(5, 7)) - 1,
-];
+export default function EventsCalendar({ entries }: { entries: CalendarEntry[] }) {
+  /* Границы навигации — по данным календаря */
+  const [MIN_MONTH, MAX_MONTH] = useMemo<[[number, number], [number, number]]>(() => {
+    const firstEntry = entries.reduce((a, b) => (a.start < b.start ? a : b));
+    const lastEntry = entries.reduce((a, b) => ((a.end ?? a.start) > (b.end ?? b.start) ? a : b));
+    return [
+      [Number(firstEntry.start.slice(0, 4)), Number(firstEntry.start.slice(5, 7)) - 1],
+      [
+        Number((lastEntry.end ?? lastEntry.start).slice(0, 4)),
+        Number((lastEntry.end ?? lastEntry.start).slice(5, 7)) - 1,
+      ],
+    ];
+  }, [entries]);
 
-export default function EventsCalendar() {
   // Детерминированный месяц для SSR — месяц первого события;
   // после монтирования переключаемся на текущий, если он в пределах данных.
   const [[year, month], setMonth] = useState<[number, number]>(MIN_MONTH);
@@ -44,7 +42,6 @@ export default function EventsCalendar() {
   // Текущая дата известна только в браузере: SSR рендерит детерминированный
   // месяц, после монтирования один раз корректируем на «сегодня» — иначе
   // hydration mismatch.
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const now = new Date();
     const y = now.getFullYear();
@@ -56,8 +53,8 @@ export default function EventsCalendar() {
     ) {
       setMonth([y, m]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount only
   }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   const canPrev = year > MIN_MONTH[0] || (year === MIN_MONTH[0] && month > MIN_MONTH[1]);
   const canNext = year < MAX_MONTH[0] || (year === MAX_MONTH[0] && month < MAX_MONTH[1]);
@@ -71,8 +68,8 @@ export default function EventsCalendar() {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // пн = 0
 
-  const monthEntries = useMemo(() => entriesInMonth(year, month), [year, month]);
-  const selectedEntries = selected ? entriesOnDay(selected) : null;
+  const monthEntries = useMemo(() => entriesInMonth(entries, year, month), [entries, year, month]);
+  const selectedEntries = selected ? entriesOnDay(entries, selected) : null;
 
   return (
     <section id="calendar" className="section-pad" style={{ backgroundColor: "#fff" }}>
@@ -176,7 +173,7 @@ export default function EventsCalendar() {
                     key={date}
                     day={day}
                     date={date}
-                    entries={entriesOnDay(date)}
+                    entries={entriesOnDay(entries, date)}
                     isToday={date === today}
                     isSelected={date === selected}
                     onSelect={() => setSelected((cur) => (cur === date ? null : date))}
@@ -307,8 +304,8 @@ function MonthArrow({
       disabled={disabled}
       aria-label={dir === "prev" ? "Предыдущий месяц" : "Следующий месяц"}
       style={{
-        width: "40px",
-        height: "40px",
+        width: "44px",
+        height: "44px",
         borderRadius: "50%",
         border: "2px solid var(--c-navy)",
         backgroundColor: "transparent",
