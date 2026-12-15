@@ -1,7 +1,7 @@
 "use client";
 
 import { GripVertical } from "lucide-react";
-import { useActionState, useState, type PointerEvent } from "react";
+import { startTransition, useActionState, useState, type PointerEvent } from "react";
 import { homeSectionLabels, type HomeSection } from "@/lib/entities/homeSections";
 
 type Feedback = { message: string; error: boolean };
@@ -38,9 +38,13 @@ export default function SettingsForm({
 
   return (
     <form
-      action={submit}
-      onSubmit={() => setEdited(false)}
-      onReset={(event) => event.preventDefault()}
+      onSubmit={(event) => {
+        // Dispatch manually so React does not reset checkboxes to their initial values.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setEdited(false);
+        startTransition(() => submit(data));
+      }}
       className="admin-form"
     >
       <fieldset disabled={pending}>

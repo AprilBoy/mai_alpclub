@@ -16,6 +16,33 @@ function body(): array {
     return $value;
 }
 
+function cleanupNewsPhotos(PDO $db, array $schema, string $payload): void {
+    // Timeweb uploads and photos imported from the Next.js uploader only.
+    $paths = [];
+    foreach (decode($payload)['gallery'] ?? [] as $src) {
+        if (is_string($src) && preg_match('~^/(?:uploads/[a-f0-9]{32}\.(?:jpg|png|gif|webp)|images/[0-9]{13}-[a-zA-Z0-9._-]+\.(?:jpe?g|png|gif|webp|svg))$~iD', $src)) {
+            $paths[$src] = true;
+        }
+    }
+    if (!$paths) return;
+    foreach (array_keys($schema) as $slug) {
+        // Check all stored content including hidden sections, nested galleries and HTML.
+        foreach ($db->query("SELECT payload FROM club_$slug") as $row) {
+            $text = rawurldecode(json_encode(decode($row['payload']), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            foreach ($paths as $src => $_) {
+                if (str_contains($text, $src)) unset($paths[$src]);
+            }
+            if (!$paths) return;
+        }
+    }
+    foreach ($paths as $src => $_) {
+        $file = __DIR__ . $src;
+        if (!is_link($file) && is_file($file) && !unlink($file)) {
+            error_log("Alpclub: could not delete news photo $src");
+        }
+    }
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 if (($_SERVER['HTTP_ORIGIN'] ?? '') !== 'https://new.alpclb.ru') fail(403);
 if ($page === 'auth') {
@@ -66,10 +93,28 @@ if ($page === 'settings' && $method === 'PUT') {
     respond();
 }
 if (!isset($schema[$page]) || $id === 'new') fail();
+// Serialize collection writes through the reference check and file removal.
+// PHP releases the lock when the request ends.
+$writeLock = fopen(__FILE__, 'r');
+if (!$writeLock || !flock($writeLock, LOCK_EX)) fail(503);
 if ($method === 'DELETE' && $id !== null) {
+    if ($page === 'news') {
+        $photoQuery = $db->prepare('SELECT payload FROM club_news WHERE id=?');
+        $photoQuery->execute([$id]);
+        $payload = $photoQuery->fetchColumn();
+        if ($payload === false) fail();
+    }
     $query = $db->prepare("DELETE FROM club_$page WHERE id=?");
     $query->execute([$id]);
     if (!$query->rowCount()) fail();
+    if ($page === 'news') {
+        // The DELETE has committed. If verification fails, keep the files.
+        try {
+            cleanupNewsPhotos($db, $schema, $payload);
+        } catch (Throwable $e) {
+            error_log('Alpclub: news photo cleanup failed: ' . $e->getMessage());
+        }
+    }
     respond();
 }
 if ($id === null ? $method !== 'POST' : $method !== 'PUT') fail(405);

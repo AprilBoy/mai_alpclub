@@ -9,6 +9,7 @@ import NewsDetailClient from "@/components/pages/NewsDetailClient";
 import StoryDetailClient from "@/components/pages/StoryDetailClient";
 import TrainingDetailClient from "@/components/pages/TrainingDetailClient";
 import TeamDetailClient from "@/components/pages/TeamDetailClient";
+import type { NewsItem } from "@/lib/entities/news";
 import type { EventDetail } from "@/lib/entities/eventDetails";
 import type { HomeSection } from "@/lib/entities/homeSections";
 
@@ -19,7 +20,7 @@ const {
   id,
 }: {
   sections: HomeSection[];
-  data: HomeData;
+  data: HomeData & { news: NewsItem[] };
   page: string;
   id: number | null;
 } = JSON.parse(document.getElementById("page-data")!.textContent!);

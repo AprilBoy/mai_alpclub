@@ -10,7 +10,7 @@ import JoinBanner from "@/components/widgets/JoinBanner";
 import Contacts from "@/components/widgets/Contacts";
 import { Fragment } from "react";
 import type { HomeSection } from "@/lib/entities/homeSections";
-import type { NewsItem } from "@/lib/entities/news";
+import type { NewsFeed } from "@/lib/entities/news";
 import type { CalendarEntry } from "@/lib/entities/calendar";
 import type { Event } from "@/lib/entities/events";
 import type { TeamMember } from "@/lib/entities/team";
@@ -18,7 +18,7 @@ import type { TrainingDetail } from "@/lib/entities/trainings";
 import type { Story } from "@/lib/entities/stories";
 
 export interface HomeData {
-  news: NewsItem[];
+  newsFeed: NewsFeed;
   calendar: CalendarEntry[];
   events: Event[];
   team: TeamMember[];
@@ -35,7 +35,7 @@ export default function HomeSections({
 }) {
   const renderSection = {
     hero: () => <Hero />,
-    news: () => <News news={data.news} />,
+    news: () => <News initial={data.newsFeed} />,
     calendar: () => <EventsCalendar entries={data.calendar} />,
     events: () => <Events events={data.events} />,
     about: () => <About />,

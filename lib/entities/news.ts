@@ -34,3 +34,10 @@ export function formatNewsDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${monthsGen[m - 1]} ${y}`;
 }
+
+export type NewsPreview = Pick<NewsItem, "id" | "date" | "tag" | "title" | "text">;
+
+export interface NewsFeed {
+  items: NewsPreview[];
+  hasMore: boolean;
+}

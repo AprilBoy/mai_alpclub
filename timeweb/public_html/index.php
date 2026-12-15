@@ -20,6 +20,21 @@ function decode(string $json): mixed {
     return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 }
 
+function newsFeed(?string $date = null, ?int $id = null): array {
+    global $db;
+    $size = 5;
+    $dateField = "JSON_UNQUOTE(JSON_EXTRACT(payload, '$.date'))";
+    $where = $date === null ? '' : "WHERE $dateField < ? OR ($dateField = ? AND id > ?)";
+    $query = $db->prepare("SELECT id, payload FROM club_news $where ORDER BY $dateField DESC, id ASC LIMIT " . ($size + 1));
+    $query->execute($date === null ? [] : [$date, $date, $id]);
+    $items = [];
+    foreach ($query as $row) {
+        $record = decode($row['payload']);
+        $items[] = ['id' => (int)$row['id']] + array_intersect_key($record, array_flip(['date', 'tag', 'title', 'text']));
+    }
+    return ['items' => array_slice($items, 0, $size), 'hasMore' => count($items) > $size];
+}
+
 function records(string $slug, ?string $key = null): array {
     global $db, $schema, $admin, $enabled;
     if (!isset($schema[$slug])) fail();
@@ -59,7 +74,7 @@ if (str_starts_with($path, 'images/') || str_starts_with($path, 'uploads/')) {
     require "$dir/media.php";
     exit;
 }
-$parts = explode('/', $api ? substr($path, 10) : ($admin ? substr($path, 6) : $path));
+$parts = $path === 'api/news' ? ['news'] : explode('/', $api ? substr($path, 10) : ($admin ? substr($path, 6) : $path));
 $page = $parts[0];
 $id = isset($parts[1]) ? rawurldecode($parts[1]) : null;
 if (count($parts) > 2 || ($id !== null && (!isset($schema[$page]) ||
@@ -71,6 +86,14 @@ if ($api) {
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) fail(405);
 $sections = decode($db->query('SELECT payload FROM club_settings WHERE id=1')->fetchColumn());
 $enabled = array_column($sections, 'enabled', 'id');
+if ($path === 'api/news') {
+    if (!($enabled['news'] ?? false)) fail();
+    $date = $_GET['date'] ?? null;
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) || !$id || $id < 1) fail(400);
+    header('Content-Type: application/json; charset=utf-8');
+    exit(json_encode(newsFeed($date, $id), JSON_THROW_ON_ERROR));
+}
 $sectionId = $page === 'trainings' ? 'training' : $page;
 if (!$admin && $page !== '' && ($enabled[$sectionId] ?? false) !== true) fail();
 if (!$admin) $sections = array_values(array_filter($sections, fn($section) => $section['enabled'] === true));
@@ -97,6 +120,10 @@ if ($admin) {
 } elseif ($page === '') {
     foreach ($sections as $section) {
         $slug = $section['id'] === 'training' ? 'trainings' : $section['id'];
+        if ($slug === 'news') {
+            $boot['data']['newsFeed'] = newsFeed();
+            continue;
+        }
         if (isset($schema[$slug])) $boot['data'][$slug] = records($slug);
     }
 } elseif ($page === 'events' && $id === null) {
@@ -123,5 +150,5 @@ $json = json_encode($boot, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON
 </head><body>
 <div id="root"></div>
 <script id="page-data" type="application/json"><?=$json?></script>
-<script type="module" src="/assets/<?=$admin ? 'admin' : 'site'?>.js"></script>
+<script type="module" src="/assets/<?=$admin ? 'admin.js?v=' . filemtime(__DIR__ . '/assets/admin.js') : 'site.js?v=' . filemtime(__DIR__ . '/assets/site.js')?>"></script>
 </body></html>

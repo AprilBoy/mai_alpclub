@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { asset } from "@/lib/shared/asset";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { formatNewsDate, type NewsItem } from "@/lib/entities/news";
+import { formatNewsDate, type NewsPreview, type NewsFeed } from "@/lib/entities/news";
 
 const tagColors: Record<string, string> = {
   Сборы: "#75b5d0",
@@ -11,7 +13,33 @@ const tagColors: Record<string, string> = {
   Клуб: "rgba(255,255,255,0.55)",
 };
 
-export default function News({ news }: { news: NewsItem[] }) {
+export default function News({ initial }: { initial: NewsFeed }) {
+  const [{ items, hasMore }, setFeed] = useState(initial);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function loadMore() {
+    const last = items[items.length - 1];
+    if (!last || !hasMore || loading) return;
+    setLoading(true);
+    setFailed(false);
+    try {
+      const query = new URLSearchParams({ date: last.date, id: String(last.id) });
+      const response = await fetch(asset(`/api/news?${query}`));
+      if (!response.ok) throw new Error("News request failed");
+      const next: NewsFeed = await response.json();
+      const seen = new Set(items.map((item) => item.id));
+      setFeed({
+        items: [...items, ...next.items.filter((item) => !seen.has(item.id))],
+        hasMore: next.hasMore,
+      });
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <section
       id="news"
@@ -34,16 +62,29 @@ export default function News({ news }: { news: NewsItem[] }) {
         </h2>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          {news.map((item) => (
+          {items.map((item) => (
             <NewsRow key={item.id} item={item} />
           ))}
         </div>
+        {hasMore && (
+          <div style={{ marginTop: 32, textAlign: "center", color: "#fff" }}>
+            <button
+              type="button"
+              className="btn-outline-white"
+              onClick={loadMore}
+              disabled={loading}
+            >
+              {loading ? "Загрузка…" : "Показать ещё"}
+            </button>
+            {failed && <p role="alert">Не удалось загрузить новости. Попробуйте ещё раз.</p>}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-function NewsRow({ item }: { item: NewsItem }) {
+function NewsRow({ item }: { item: NewsPreview }) {
   const inner = (
     <div
       className="news-row"

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { deleteNews } from "@/lib/db/deleteNews";
 import { getDb } from "@/lib/db/client";
 import { collections } from "@/lib/db/collections";
 import { deserializeRecord, serializeRecord } from "@/lib/db/serialize";
@@ -49,8 +50,12 @@ export async function DELETE(_req: NextRequest, { params }: { params: Params }) 
   const config = collections[collection];
   if (!config) return NextResponse.json({ error: "unknown collection" }, { status: 404 });
 
-  const result = getDb().prepare(`DELETE FROM ${config.table} WHERE id = ?`).run(id);
-  if (result.changes === 0) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const db = getDb();
+  const deleted =
+    collection === "news"
+      ? deleteNews(db, id)
+      : db.prepare(`DELETE FROM ${config.table} WHERE id = ?`).run(id).changes > 0;
+  if (!deleted) return NextResponse.json({ error: "not found" }, { status: 404 });
 
   return NextResponse.json({ ok: true });
 }

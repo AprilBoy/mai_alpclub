@@ -1,7 +1,7 @@
 import SiteHeader from "@/components/widgets/SiteHeader";
 import HomeSections from "@/components/HomeSections";
 import Footer from "@/components/widgets/Footer";
-import { getAllNews } from "@/lib/entities/server/news";
+import { getNewsFeed } from "@/lib/entities/server/news";
 import { getAllEvents } from "@/lib/entities/server/events";
 import { getCalendarEntries } from "@/lib/entities/server/calendar";
 import { getAllTeam } from "@/lib/entities/server/team";
@@ -17,8 +17,8 @@ export const dynamic = "force-dynamic";
 export default function Home() {
   const sections = getHomeSections();
   const data = {
-    get news() {
-      return getAllNews(sections);
+    get newsFeed() {
+      return getNewsFeed();
     },
     get calendar() {
       return getCalendarEntries(sections);
